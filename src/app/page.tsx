@@ -5,7 +5,7 @@ export default function Home() {
   return (
     <KururiShell>
       <div className="px-7 pt-[23px]">
-        <BrandHeader />
+        <BrandHeader hideNavigation />
       </div>
 
       {/* Hero Section */}
