@@ -23,10 +23,14 @@ export function KururiShell({ children }: ShellProps) {
 
 type BrandHeaderProps = {
   variant?: "default" | "soft";
+  hideNavigation?: boolean;
 };
 
 /** くるり共通のアプリバー */
-export function BrandHeader({ variant = "default" }: BrandHeaderProps) {
+export function BrandHeader({
+  variant = "default",
+  hideNavigation = false,
+}: BrandHeaderProps) {
   return (
     <header className="grid grid-cols-[1fr_auto] items-center gap-2.5 sm:grid-cols-[1fr_auto_auto]">
       <Link
@@ -41,10 +45,14 @@ export function BrandHeader({ variant = "default" }: BrandHeaderProps) {
         </span>
         くるり
       </Link>
-      <Suspense fallback={<KururiPrimaryLinks />}>
-        <KururiPrimaryNav />
-      </Suspense>
-      <KururiNavMenu variant={variant} />
+      {!hideNavigation && (
+        <>
+          <Suspense fallback={<KururiPrimaryLinks />}>
+            <KururiPrimaryNav />
+          </Suspense>
+          <KururiNavMenu variant={variant} />
+        </>
+      )}
     </header>
   );
 }

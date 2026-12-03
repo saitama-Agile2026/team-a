@@ -12,7 +12,7 @@ export default function LoginPage() {
   return (
     <KururiShell>
       <div className="px-7 pt-[23px]">
-        <BrandHeader />
+        <BrandHeader hideNavigation />
       </div>
 
       {/* Hero Section */}
