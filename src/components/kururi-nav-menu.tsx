@@ -1,20 +1,61 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 type Props = {
   variant?: "default" | "soft";
 };
 
-const NAV_ITEMS = [
+const PRIMARY_ITEMS = [
+  { href: "/items", label: "出品一覧" },
+  { href: "/items/new", label: "出品する" },
+  { href: "/mypage", label: "マイページ" },
+] as const;
+
+const MENU_ITEMS = [
   { href: "/", label: "トップ" },
   { href: "/login", label: "ログイン" },
   { href: "/register", label: "会員登録" },
-  { href: "/mypage", label: "マイページ" },
-  { href: "/items", label: "出品一覧" },
-  { href: "/items/new", label: "出品する" },
 ] as const;
+
+export function KururiPrimaryNav() {
+  const pathname = usePathname();
+  return <KururiPrimaryLinks pathname={pathname} />;
+}
+
+export function KururiPrimaryLinks({ pathname }: { pathname?: string }) {
+  const activeHref =
+    pathname?.startsWith("/items/") && pathname !== "/items/new"
+      ? "/items"
+      : pathname;
+
+  return (
+    <nav
+      aria-label="主要ページ"
+      className="col-span-full row-start-2 flex flex-wrap gap-1 sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:justify-self-end"
+    >
+      {PRIMARY_ITEMS.map(({ href, label }) => (
+        <Link
+          key={href}
+          href={href}
+          prefetch={false}
+          aria-current={
+            activeHref === href
+              ? pathname === href
+                ? "page"
+                : "location"
+              : undefined
+          }
+          className="flex min-h-11 items-center rounded-xl px-2.5 text-sm font-bold text-[var(--text)] hover:bg-[var(--soft)] hover:underline aria-current:bg-[var(--soft)] aria-current:underline"
+        >
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
 
 export function KururiNavMenu({ variant = "default" }: Props) {
   const [open, setOpen] = useState(false);
@@ -47,7 +88,10 @@ export function KururiNavMenu({ variant = "default" }: Props) {
   }, [open]);
 
   return (
-    <div ref={containerRef} className="relative">
+    <div
+      ref={containerRef}
+      className="relative col-start-2 row-start-1 sm:col-start-3"
+    >
       <button
         type="button"
         aria-label="メニュー"
@@ -67,7 +111,7 @@ export function KururiNavMenu({ variant = "default" }: Props) {
           aria-label="ページ移動"
           className="absolute right-0 z-20 mt-2 w-44 overflow-hidden rounded-[16px] border border-[var(--line)] bg-white py-1.5 shadow-[0_12px_28px_rgba(28,49,64,0.14)]"
         >
-          {NAV_ITEMS.map((item) => (
+          {MENU_ITEMS.map((item) => (
             <Link
               key={item.href}
               href={item.href}

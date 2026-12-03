@@ -12,11 +12,11 @@ export default function LoginPage() {
   return (
     <KururiShell>
       <div className="px-7 pt-[23px]">
-        <BrandHeader />
+        <BrandHeader hideNavigation />
       </div>
 
       {/* Hero Section */}
-      <section className="px-7 pt-7 pb-3">
+      <section className="mx-auto w-full max-w-xl px-7 pt-7 pb-3">
         <div className="text-[11px] font-black tracking-[0.15em] text-[var(--accent)]">
           SIW STUDENTS &amp; STAFF ONLY
         </div>
@@ -45,7 +45,7 @@ export default function LoginPage() {
       </div>
 
       {/* Login Form Panel */}
-      <div className="px-7 pt-[18px] pb-6">
+      <div className="mx-auto w-full max-w-xl px-7 pt-[18px] pb-6">
         {/* useSearchParams を使うため Suspense で囲む（Cache Components 対応） */}
         <Suspense>
           <LoginForm />

@@ -55,7 +55,7 @@ async function ItemList({ searchParams }: Props) {
         key={itemSearchHref(search, 1)}
         action="/items"
         method="get"
-        className="mb-6 space-y-3 rounded-2xl border border-[var(--line)] p-4"
+        className="mb-6 grid gap-3 rounded-2xl border border-[var(--line)] p-4 sm:grid-cols-2"
       >
         <div>
           <label htmlFor="search-q" className="mb-1 block text-sm font-bold">
@@ -122,7 +122,7 @@ async function ItemList({ searchParams }: Props) {
             className="w-full rounded-xl border border-[var(--line)] bg-white p-3 text-sm"
           />
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
           <button
             type="submit"
             className="rounded-xl bg-[var(--accent)] px-5 py-2 font-bold text-white"
@@ -137,12 +137,12 @@ async function ItemList({ searchParams }: Props) {
       {rows.length === 0 ? (
         <p className="py-8 text-[var(--muted)]">表示できる出品はありません。</p>
       ) : (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="flex flex-wrap justify-center gap-3">
           {rows.slice(0, ITEMS_PAGE_SIZE).map((item) => (
             <Link
               key={item.id}
               href={`/items/${item.id}`}
-              className="min-w-0 rounded-2xl border border-[var(--line)] bg-white p-4 hover:border-[var(--accent)]"
+              className="w-full min-w-0 rounded-2xl border border-[var(--line)] bg-white p-4 hover:border-[var(--accent)] sm:max-w-sm sm:flex-[1_1_13rem]"
             >
               {item.imageUrl && (
                 <Image
