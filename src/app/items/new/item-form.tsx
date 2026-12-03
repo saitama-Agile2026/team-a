@@ -128,7 +128,7 @@ export function ItemForm({ offerItemId }: { offerItemId?: number }) {
     );
 
   return (
-    <form onSubmit={submit} className="space-y-5">
+    <form onSubmit={submit} className="max-w-2xl space-y-5">
       <fieldset disabled={pending} className="space-y-5">
         <ItemImagePicker
           files={images}

@@ -107,7 +107,7 @@ async function Profile() {
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 px-7">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 px-7">
           <article className="overflow-hidden rounded-[15px] border border-[var(--line)] bg-[var(--input)]">
             <div
               aria-hidden="true"
@@ -190,7 +190,7 @@ function ProfileSkeleton() {
         </div>
       </div>
       <div className="mx-7 my-[18px] h-[72px] animate-pulse rounded-[16px] bg-[var(--soft)]/60" />
-      <div className="grid grid-cols-2 gap-3 px-7">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 px-7">
         <div className="h-[156px] animate-pulse rounded-[15px] bg-[var(--soft)]/60" />
         <div className="h-[156px] animate-pulse rounded-[15px] bg-[var(--soft)]/60" />
       </div>

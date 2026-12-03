@@ -137,7 +137,7 @@ async function ItemList({ searchParams }: Props) {
       {rows.length === 0 ? (
         <p className="py-8 text-[var(--muted)]">表示できる出品はありません。</p>
       ) : (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
           {rows.slice(0, ITEMS_PAGE_SIZE).map((item) => (
             <Link
               key={item.id}

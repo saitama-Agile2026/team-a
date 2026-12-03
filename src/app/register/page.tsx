@@ -19,7 +19,7 @@ export default function RegisterPage() {
       </div>
 
       {/* Hero Section */}
-      <section className="px-7 pt-3 pb-2">
+      <section className="mx-auto w-full max-w-xl px-7 pt-3 pb-2">
         <span className="inline-flex rounded-[20px] bg-[var(--soft)] px-2.5 py-[5px] text-[11px] font-extrabold text-[var(--accent)]">
           SIW MEMBERS ONLY
         </span>
@@ -35,7 +35,7 @@ export default function RegisterPage() {
       </section>
 
       {/* Register Form Panel */}
-      <div className="px-7 pt-2 pb-6">
+      <div className="mx-auto w-full max-w-xl px-7 pt-2 pb-6">
         <RegisterForm allowedDomain={allowedDomain} />
 
         <p className="mt-3 text-center text-[12px] text-[var(--muted)]">

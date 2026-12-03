@@ -9,7 +9,7 @@ export default function Home() {
       </div>
 
       {/* Hero Section */}
-      <section className="px-7 pt-7 pb-3">
+      <section className="mx-auto w-full max-w-xl px-7 pt-7 pb-3">
         <div className="text-[11px] font-black tracking-[0.15em] text-[var(--accent)]">
           SIW STUDENTS &amp; STAFF ONLY
         </div>
@@ -38,7 +38,7 @@ export default function Home() {
       </div>
 
       {/* Actions */}
-      <div className="flex flex-1 flex-col justify-between px-7 pt-[18px] pb-6">
+      <div className="mx-auto w-full max-w-xl flex flex-1 flex-col justify-between px-7 pt-[18px] pb-6">
         <div className="flex flex-col gap-3">
           <Link
             href="/login"
