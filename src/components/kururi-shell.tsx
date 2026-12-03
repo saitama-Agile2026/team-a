@@ -13,8 +13,8 @@ type ShellProps = {
 /** SIW くるり共通のアプリフレーム */
 export function KururiShell({ children }: ShellProps) {
   return (
-    <div className="flex min-h-screen w-full flex-1 flex-col items-center bg-[var(--bg)] sm:bg-[var(--page-bg)] sm:px-6 sm:py-8">
-      <main className="flex min-h-screen w-full max-w-7xl flex-1 flex-col bg-[var(--bg)] text-[var(--text)] sm:min-h-0 sm:rounded-3xl sm:border sm:border-[var(--line)] sm:shadow-sm">
+    <div className="flex min-h-screen w-full flex-1 flex-col items-center bg-[var(--bg)] sm:bg-[var(--page-bg)] sm:px-[clamp(1rem,3vw,4rem)] sm:py-8">
+      <main className="flex min-h-screen w-full max-w-[clamp(40rem,90vw,100rem)] flex-1 flex-col bg-[var(--bg)] text-[var(--text)] sm:min-h-0 sm:rounded-3xl sm:border sm:border-[var(--line)] sm:shadow-sm">
         {children}
       </main>
     </div>

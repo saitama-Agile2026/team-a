@@ -46,8 +46,10 @@ async function Offer({ params }: Props) {
     );
   return (
     <>
-      <h1 className="mt-6 text-2xl font-bold">交換を申し込む</h1>
-      <p className="my-4 text-sm break-words">
+      <h1 className="mx-auto mt-6 w-full max-w-[clamp(32rem,67vw,64rem)] text-2xl font-bold">
+        交換を申し込む
+      </h1>
+      <p className="mx-auto my-4 w-full max-w-[clamp(32rem,67vw,64rem)] text-sm break-words">
         「{item.title}」と交換する、あなたの差し出す物を入力してください。
       </p>
       <ItemForm offerItemId={id} />

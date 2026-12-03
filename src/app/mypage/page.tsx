@@ -27,7 +27,7 @@ async function Profile() {
   return (
     <div className="pb-6">
       {/* Top Profile Banner */}
-      <section className="bg-[var(--soft)] px-7 pt-[23px] pb-5">
+      <section className="bg-[var(--soft)] px-7 pt-[23px] pb-5 sm:rounded-t-3xl">
         <BrandHeader variant="soft" />
 
         <h1 className="mt-6 mb-1.5 text-[23px] font-black tracking-[-0.04em] text-[var(--text)]">
@@ -107,7 +107,7 @@ async function Profile() {
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 px-7">
+        <div className="grid grid-cols-2 gap-3 px-7 sm:gap-5">
           <article className="overflow-hidden rounded-[15px] border border-[var(--line)] bg-[var(--input)]">
             <div
               aria-hidden="true"
@@ -177,7 +177,7 @@ async function Profile() {
 function ProfileSkeleton() {
   return (
     <section aria-busy="true" aria-label="読み込み中" className="pb-6">
-      <div className="bg-[var(--soft)] px-7 pt-[23px] pb-5">
+      <div className="bg-[var(--soft)] px-7 pt-[23px] pb-5 sm:rounded-t-3xl">
         <BrandHeader variant="soft" />
         <div className="mt-6 h-7 w-28 animate-pulse rounded-lg bg-[var(--line)]" />
         <div className="mt-2 h-4 w-48 animate-pulse rounded-lg bg-[var(--line)]" />
@@ -190,7 +190,7 @@ function ProfileSkeleton() {
         </div>
       </div>
       <div className="mx-7 my-[18px] h-[72px] animate-pulse rounded-[16px] bg-[var(--soft)]/60" />
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 px-7">
+      <div className="grid grid-cols-2 gap-3 px-7 sm:gap-5">
         <div className="h-[156px] animate-pulse rounded-[15px] bg-[var(--soft)]/60" />
         <div className="h-[156px] animate-pulse rounded-[15px] bg-[var(--soft)]/60" />
       </div>
