@@ -1,16 +1,20 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { KururiNavMenu } from "./kururi-nav-menu";
+import { type ReactNode, Suspense } from "react";
+import {
+  KururiNavMenu,
+  KururiPrimaryLinks,
+  KururiPrimaryNav,
+} from "./kururi-nav-menu";
 
 type ShellProps = {
   children: ReactNode;
 };
 
-/** SIW くるり共通のアプリフレーム（PCでは中央のカード、モバイルでは全画面） */
+/** SIW くるり共通のアプリフレーム */
 export function KururiShell({ children }: ShellProps) {
   return (
-    <div className="flex min-h-screen w-full flex-1 flex-col items-center justify-center bg-[var(--bg)] sm:bg-[var(--page-bg)] sm:px-4 sm:py-10">
-      <main className="flex min-h-screen w-full flex-col overflow-hidden bg-[var(--bg)] text-[var(--text)] sm:min-h-[676px] sm:max-w-[500px] sm:rounded-[30px] sm:border-[7px] sm:border-white sm:shadow-[0_17px_55px_rgba(28,49,64,0.11)]">
+    <div className="flex min-h-screen w-full flex-1 flex-col items-center bg-[var(--bg)] sm:bg-[var(--page-bg)] sm:px-6 sm:py-8">
+      <main className="flex min-h-screen w-full max-w-7xl flex-1 flex-col bg-[var(--bg)] text-[var(--text)] sm:min-h-0 sm:rounded-3xl sm:border sm:border-[var(--line)] sm:shadow-sm">
         {children}
       </main>
     </div>
@@ -24,10 +28,10 @@ type BrandHeaderProps = {
 /** くるり共通のアプリバー */
 export function BrandHeader({ variant = "default" }: BrandHeaderProps) {
   return (
-    <header className="flex items-center justify-between gap-2.5">
+    <header className="grid grid-cols-[1fr_auto] items-center gap-2.5 sm:grid-cols-[1fr_auto_auto]">
       <Link
         href="/"
-        className="inline-flex items-center text-[23px] font-black tracking-[-0.06em] text-[var(--accent)]"
+        className="inline-flex items-center justify-self-start text-[23px] font-black tracking-[-0.06em] text-[var(--accent)]"
       >
         <span
           aria-hidden="true"
@@ -37,6 +41,9 @@ export function BrandHeader({ variant = "default" }: BrandHeaderProps) {
         </span>
         くるり
       </Link>
+      <Suspense fallback={<KururiPrimaryLinks />}>
+        <KururiPrimaryNav />
+      </Suspense>
       <KururiNavMenu variant={variant} />
     </header>
   );
