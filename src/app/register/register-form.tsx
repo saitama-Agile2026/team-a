@@ -8,6 +8,7 @@ import {
   type FieldErrors,
   NICKNAME_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
+  REGISTER_PASSWORD_HINT,
   registerSchema,
   toFieldErrors,
 } from "@/lib/validation/auth";
@@ -122,7 +123,7 @@ export function RegisterForm({ allowedDomain }: Props) {
         type="password"
         placeholder={`${PASSWORD_MIN_LENGTH}文字以上`}
         autoComplete="new-password"
-        hint={`${PASSWORD_MIN_LENGTH}文字以上`}
+        hint={REGISTER_PASSWORD_HINT}
         error={fieldErrors.password}
         compact
         required

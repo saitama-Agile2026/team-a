@@ -9,6 +9,15 @@ export const PASSWORD_MAX_BYTES = 72;
 export const NICKNAME_MAX_LENGTH = 50;
 export const EMAIL_MAX_LENGTH = 255;
 
+const passwordCharacterRules = [
+  { label: "英大文字", pattern: /[A-Z]/ },
+  { label: "英小文字", pattern: /[a-z]/ },
+  { label: "数字", pattern: /[0-9]/ },
+  { label: "半角記号", pattern: /[!-/:-@[-`{-~]/ },
+];
+
+export const REGISTER_PASSWORD_HINT = `パスワードは${PASSWORD_MIN_LENGTH}文字以上で、${passwordCharacterRules.map(({ label }) => label).join("・")}をそれぞれ1文字以上含めてください。`;
+
 const emailField = z
   .string({ error: "メールアドレスを入力してください" })
   .trim()
@@ -26,7 +35,18 @@ export const registerSchema = z.object({
     .refine(
       (v) => new TextEncoder().encode(v).length <= PASSWORD_MAX_BYTES,
       `パスワードが長すぎます（半角${PASSWORD_MAX_BYTES}文字以内）`,
-    ),
+    )
+    .superRefine((password, context) => {
+      const missing = passwordCharacterRules.filter(
+        ({ pattern }) => !pattern.test(password),
+      );
+      if (missing.length > 0) {
+        context.addIssue({
+          code: "custom",
+          message: `パスワードに${missing.map(({ label }) => label).join("・")}を${missing.length > 1 ? "それぞれ" : ""}1文字以上含めてください`,
+        });
+      }
+    }),
   nickname: z
     .string({ error: "ニックネームを入力してください" })
     .trim()
