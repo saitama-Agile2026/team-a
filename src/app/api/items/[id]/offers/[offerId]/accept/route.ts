@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { acceptOffer } from "@/lib/accept-offer";
 import { getCurrentUser } from "@/lib/auth/authz";
+import { rejectCrossOrigin } from "@/lib/same-origin";
 
 type RouteContext = {
   params: Promise<{ id: string; offerId: string }>;
@@ -8,18 +9,8 @@ type RouteContext = {
 
 /** 要望の承諾。出品者本人だけ。二重成立は 409 */
 export async function POST(request: Request, { params }: RouteContext) {
-  const protocol =
-    request.headers.get("x-forwarded-proto") ??
-    new URL(request.url).protocol.replace(":", "");
-  if (
-    request.headers.get("origin") !==
-    `${protocol}://${request.headers.get("host")}`
-  ) {
-    return NextResponse.json(
-      { error: "送信元を確認できませんでした" },
-      { status: 403 },
-    );
-  }
+  const rejected = rejectCrossOrigin(request);
+  if (rejected) return rejected;
   try {
     const user = await getCurrentUser();
     if (!user) {

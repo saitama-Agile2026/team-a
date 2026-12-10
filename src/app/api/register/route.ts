@@ -5,9 +5,11 @@ import { users } from "@/db/schema";
 import { getAllowedEmailDomain } from "@/lib/allowed-domain";
 import { isAllowedEmail, normalizeEmail } from "@/lib/email-check";
 import { hashPassword } from "@/lib/password";
+import { rejectCrossOrigin } from "@/lib/same-origin";
 import { registerSchema, toFieldErrors } from "@/lib/validation/auth";
 
 // 会員登録API
+// 0. 同一Originチェック（他の書き込みAPIと同じCSRF対策）
 // 1. zodで入力チェック
 // 2. 学内メール形式チェック（フロントのチェックは信用せず、ここで必ず判定する）
 // 3. 重複チェック（DBのunique制約もあるが、分かりやすいエラーを返すため先に確認）
@@ -22,6 +24,9 @@ function errorResponse(status: number, body: ErrorBody) {
 const DUPLICATE_EMAIL_MESSAGE = "このメールアドレスは既に登録されています";
 
 export async function POST(request: Request) {
+  const rejected = rejectCrossOrigin(request);
+  if (rejected) return rejected;
+
   let json: unknown;
   try {
     json = await request.json();

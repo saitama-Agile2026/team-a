@@ -9,6 +9,7 @@ import {
 } from "@/lib/image-storage";
 import { itemSearchSchema } from "@/lib/item-search";
 import { ITEMS_PAGE_SIZE, listItems } from "@/lib/items";
+import { rejectCrossOrigin } from "@/lib/same-origin";
 import { toFieldErrors } from "@/lib/validation/auth";
 import { createItemSchema } from "@/lib/validation/items";
 
@@ -60,17 +61,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  // JSONと同一Originを要求し、別サイトからのCookie付き投稿を防ぐ。
-  const protocol =
-    request.headers.get("x-forwarded-proto") ??
-    new URL(request.url).protocol.replace(":", "");
-  const expectedOrigin = `${protocol}://${request.headers.get("host")}`;
-  if (request.headers.get("origin") !== expectedOrigin) {
-    return NextResponse.json(
-      { error: "送信元を確認できませんでした" },
-      { status: 403 },
-    );
-  }
+  const rejected = rejectCrossOrigin(request);
+  if (rejected) return rejected;
   if (
     !request.headers
       .get("content-type")

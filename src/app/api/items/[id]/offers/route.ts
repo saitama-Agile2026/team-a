@@ -9,6 +9,7 @@ import {
   StorageNotConfiguredError,
 } from "@/lib/image-storage";
 import { listReceivedOffers } from "@/lib/received-offers";
+import { rejectCrossOrigin } from "@/lib/same-origin";
 import { toFieldErrors } from "@/lib/validation/auth";
 import {
   createOfferSchema,
@@ -67,18 +68,8 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const protocol =
-    request.headers.get("x-forwarded-proto") ??
-    new URL(request.url).protocol.replace(":", "");
-  if (
-    request.headers.get("origin") !==
-    `${protocol}://${request.headers.get("host")}`
-  ) {
-    return NextResponse.json(
-      { error: "送信元を確認できませんでした" },
-      { status: 403 },
-    );
-  }
+  const rejected = rejectCrossOrigin(request);
+  if (rejected) return rejected;
   if (
     !request.headers
       .get("content-type")
