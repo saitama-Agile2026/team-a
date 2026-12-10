@@ -21,6 +21,7 @@ AIコーディングエージェント（Claude Code等）がこのリポジト�
 | `bun run build`        | プロダクションビルド                                                                    |
 | `bun run start`        | ビルド後の起動確認                                                                      |
 | `bun run lint`         | Biomeによるlint（CIの`lint`ジョブも同コマンドを実行）                                   |
+| `bun test`             | 単体テスト（`src/**/*.test.ts`、`bun:test`）。CIの`test`ジョブも同コマンドを実行        |
 | `bun run format`       | Biomeによる自動整形                                                                     |
 | `bunx next typegen`    | `.next/types`（`LayoutProps`等のグローバル型）を生成。型チェック前に未生成なら実行      |
 | `bunx tsc --noEmit`    | 型チェック（専用scriptは未整備のため直接実行。CIの`typecheck`ジョブも同コマンドを実行） |
@@ -28,7 +29,7 @@ AIコーディングエージェント（Claude Code等）がこのリポジト�
 | `bun run db:migrate`   | 生成済みmigration SQLをDBに反映                                                         |
 | `bun run db:studio`    | Drizzle Studioでテーブル内容を確認（本番Neon、閲覧専用）                                |
 
-テスト用コマンドは現時点でリポジトリに未整備（後述）。
+テストはDB・環境変数に依存しない単体テスト（バリデーション・URL判定等の純粋な関数）のみ。統合・E2Eテストは未整備（後述）。
 
 ## 作業フロー（CONTRIBUTING.md準拠）
 
@@ -75,9 +76,10 @@ flowchart LR
 
 ## CONTRIBUTING.mdとのギャップ（現状）
 
-- CI整備済み（[.github/workflows/ci.yml](./.github/workflows/ci.yml)）。PR作成・更新時に`lint`/`typecheck`/`build`の3チェックが自動実行され、失敗時はmainへのマージがブロックされる（ruleset `main-protection`のrequired_status_checksで強制）。
-- 一方、CONTRIBUTING.mdが謳う「テストカバレッジ80%以上・ユニット/統合/E2Eテスト・セキュリティスキャン」はテストフレームワーク未整備のため依然未実装。
-- テストが追加された時点で、本ワークフロー（ci.yml）にtestジョブを追加し、本セクションを再度更新すること。
+- CI整備済み（[.github/workflows/ci.yml](./.github/workflows/ci.yml)）。PR作成・更新時に`lint`/`typecheck`/`test`/`build`の4チェックが自動実行される。失敗時のmainへのマージブロックはruleset `main-protection`のrequired_status_checksで強制（`test`をrequiredに加えるのはリポジトリ管理者の作業）。
+- テストは`bun test`（Bun組み込みのテストランナー）で整備済み。ただしDB・環境変数に依存しない単体テストのみで、CONTRIBUTING.mdが謳う「テストカバレッジ80%以上・統合/E2Eテスト・セキュリティスキャン」は未実装。
+- 新しく純粋な関数（バリデーション・判定ロジック等）を追加したときは、同じディレクトリに`*.test.ts`を置く。本番Neonに書き込むテストは書かない（開発DB＝本番DBのため）。
+- 統合/E2Eテストやカバレッジ計測を追加した時点で、ci.ymlと本セクションを再度更新すること。
 
 ## その他の注意
 
