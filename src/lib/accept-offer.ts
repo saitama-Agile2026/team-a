@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { items, offers, trades } from "@/db/schema";
 
@@ -110,7 +110,7 @@ export async function acceptOffer(
       await tx
         .update(offers)
         .set({ status: "declined", updatedAt: now })
-        .where(and(eq(offers.itemId, itemId), ne(offers.id, offerId)));
+        .where(and(eq(offers.itemId, itemId), eq(offers.status, "pending")));
 
       return trade.id;
     });

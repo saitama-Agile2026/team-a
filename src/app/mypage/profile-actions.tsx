@@ -3,8 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 
 const ACTIONS = [
-  { id: "requests", label: "📮 交換リクエスト" },
-  { id: "history", label: "♻ 交換履歴" },
   { id: "favorites", label: "♡ お気に入り" },
   { id: "settings", label: "⚙ アカウント設定" },
 ] as const;
