@@ -267,7 +267,8 @@ export function ItemForm({ offerItemId }: { offerItemId?: number }) {
             rel="noopener noreferrer"
             className="font-bold text-[var(--accent)] underline"
           >
-            取引禁止物ガイドライン（別タブ）
+            取引禁止物ガイドライン
+            <span className="sr-only">（新しいタブで開きます）</span>
           </Link>
           を確認してください。
         </p>
