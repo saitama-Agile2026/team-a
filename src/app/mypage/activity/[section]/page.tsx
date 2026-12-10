@@ -25,9 +25,9 @@ type Props = PageProps<"/mypage/activity/[section]">;
 export default function ActivityPage(props: Props) {
   return (
     <KururiShell>
-      <div className="space-y-5 px-7 py-6">
+      <div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-6 sm:px-7">
         <BrandHeader />
-        <Link href="/mypage" className="text-sm underline">
+        <Link href="/mypage" className="ui-back">
           マイページに戻る
         </Link>
         <Suspense fallback={<p>読み込んでいます…</p>}>
@@ -61,12 +61,12 @@ async function ActivityList({ params, searchParams }: Props) {
           {rows.map((row) => (
             <li
               key={row.id}
-              className="flex items-baseline justify-between gap-3 py-3 text-sm"
+              className="flex items-baseline justify-between gap-3 py-3 text-base"
             >
               <Link className="min-w-0 break-words underline" href={row.href}>
                 {row.title}
               </Link>
-              <span className="shrink-0 text-xs text-[var(--muted)]">
+              <span className="shrink-0 rounded-full bg-[var(--soft)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]">
                 {statusLabels[row.status]}
               </span>
             </li>

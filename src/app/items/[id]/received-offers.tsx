@@ -1,26 +1,22 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-type ReceivedOffer = {
-  id: number;
-  title: string;
-  description: string;
-  category: string;
-  condition: string;
-  message: string | null;
-  status: "pending" | "accepted" | "declined";
-  createdAt: string;
-  requesterNickname: string;
-  images: { id: number; url: string }[];
-};
+import type { ReceivedOffer } from "@/lib/received-offers";
 
 const statusLabels = {
   pending: "確認待ち",
   accepted: "承諾済み",
   declined: "見送り",
+} as const;
+
+const tradeStatusLabels = {
+  matched: "取引進行中",
+  completed: "取引完了",
+  cancelled: "取引キャンセル",
 } as const;
 
 export function ReceivedOffers({
@@ -32,7 +28,9 @@ export function ReceivedOffers({
   itemStatus: "open" | "matched" | "completed" | "closed";
   offers: ReceivedOffer[];
 }) {
-  const hasPending = offers.some((offer) => offer.status === "pending");
+  const hasPending = offers.some(
+    (offer) => offer.status === "pending" && !offer.trade,
+  );
   return (
     <section className="space-y-3" aria-labelledby="received-offers-heading">
       <h2 id="received-offers-heading" className="font-bold">
@@ -40,7 +38,7 @@ export function ReceivedOffers({
       </h2>
       {itemStatus === "open" && hasPending ? (
         <p className="text-sm text-[var(--muted)]">
-          1件を承諾すると、この出品は成立し、ほかの要望は見送りになります。
+          1件を承諾すると、この出品は成立し、ほかの確認待ちの要望は見送りになります。
         </p>
       ) : null}
       {offers.length === 0 ? (
@@ -75,7 +73,8 @@ function OfferCard({
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const canAccept = itemStatus === "open" && offer.status === "pending";
+  const canAccept =
+    itemStatus === "open" && offer.status === "pending" && !offer.trade;
 
   async function accept() {
     setPending(true);
@@ -108,7 +107,10 @@ function OfferCard({
   return (
     <li className="space-y-2 rounded-xl border border-[var(--line)] p-4 text-sm">
       <p className="text-[var(--muted)]">
-        {offer.requesterNickname} ・ {statusLabels[offer.status]}
+        {offer.requesterNickname} ・{" "}
+        {offer.trade
+          ? tradeStatusLabels[offer.trade.status]
+          : statusLabels[offer.status]}
       </p>
       <h3 className="font-bold break-words">{offer.title}</h3>
       <p className="text-[var(--muted)]">
@@ -131,6 +133,13 @@ function OfferCard({
           className="h-auto w-full rounded-xl object-contain"
         />
       ))}
+      {offer.trade && (
+        <Link href={`/trades/${offer.trade.id}`} className="ui-back">
+          {offer.trade.status === "matched"
+            ? "進行中の取引を開く"
+            : "この取引の履歴を開く"}
+        </Link>
+      )}
       {canAccept ? (
         <button
           type="button"

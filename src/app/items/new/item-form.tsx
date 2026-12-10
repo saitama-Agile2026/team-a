@@ -117,12 +117,15 @@ export function ItemForm({ offerItemId }: { offerItemId?: number }) {
 
   if (sent)
     return (
-      <div className="space-y-4">
+      <div className="ui-panel mx-auto my-5 w-full max-w-3xl space-y-4">
         <output className="block font-bold">
           交換の要望を送信しました。出品者の確認をお待ちください。
         </output>
-        <Link href={`/items/${offerItemId}`} className="block underline">
+        <Link href={`/items/${offerItemId}`} className="ui-button-secondary">
           出品詳細に戻る
+        </Link>
+        <Link href="/mypage/activity/sent" className="ui-button">
+          送った要望を確認
         </Link>
       </div>
     );
@@ -130,9 +133,12 @@ export function ItemForm({ offerItemId }: { offerItemId?: number }) {
   return (
     <form
       onSubmit={submit}
-      className="mx-auto w-full max-w-[clamp(32rem,67vw,64rem)] space-y-5"
+      className="ui-panel mx-auto w-full max-w-3xl space-y-5"
     >
       <fieldset disabled={pending} className="space-y-5">
+        <legend className="mb-4 text-lg font-bold">
+          {offerItemId ? "差し出す物の情報" : "出品する物の情報"}
+        </legend>
         <ItemImagePicker
           files={images}
           disabled={pending}
@@ -260,7 +266,7 @@ export function ItemForm({ offerItemId }: { offerItemId?: number }) {
         <button
           type="submit"
           disabled={preparing || pending}
-          className="w-full rounded-xl bg-[var(--accent)] p-3 font-bold text-white disabled:opacity-50"
+          className="ui-button w-full"
         >
           {preparing
             ? "画像を圧縮しています…"
@@ -276,9 +282,14 @@ export function ItemForm({ offerItemId }: { offerItemId?: number }) {
           {error}
         </p>
       )}
-      <Link href="/items" className="block text-center text-sm underline">
-        出品一覧に戻る
-      </Link>
+      <div className="text-center">
+        <Link
+          href={offerItemId ? `/items/${offerItemId}` : "/items"}
+          className="ui-back"
+        >
+          {offerItemId ? "出品詳細に戻る" : "出品一覧に戻る"}
+        </Link>
+      </div>
     </form>
   );
 }

@@ -14,7 +14,7 @@ type ShellProps = {
 export function KururiShell({ children }: ShellProps) {
   return (
     <div className="flex min-h-screen w-full flex-1 flex-col items-center bg-[var(--bg)] sm:bg-[var(--page-bg)] sm:px-[clamp(1rem,3vw,4rem)] sm:py-8">
-      <main className="flex min-h-screen w-full max-w-[clamp(40rem,90vw,100rem)] flex-1 flex-col bg-[var(--bg)] text-[var(--text)] sm:min-h-0 sm:rounded-3xl sm:border sm:border-[var(--line)] sm:shadow-sm">
+      <main className="flex min-h-screen w-full max-w-5xl flex-1 flex-col bg-[var(--bg)] text-[var(--text)] sm:min-h-0 sm:rounded-3xl sm:border sm:border-[var(--line)] sm:shadow-sm">
         {children}
       </main>
     </div>
@@ -32,7 +32,13 @@ export function BrandHeader({
   hideNavigation = false,
 }: BrandHeaderProps) {
   return (
-    <header className="grid grid-cols-[1fr_auto] items-center gap-2.5 sm:grid-cols-[1fr_auto_auto]">
+    <header
+      className={
+        hideNavigation
+          ? "flex justify-center"
+          : "grid grid-cols-[1fr_auto] items-center gap-2.5 sm:grid-cols-[1fr_auto_auto]"
+      }
+    >
       <Link
         href="/"
         className="inline-flex items-center justify-self-start text-[23px] font-black tracking-[-0.06em] text-[var(--accent)]"

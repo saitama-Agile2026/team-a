@@ -27,14 +27,16 @@ export function KururiPrimaryNav() {
 
 export function KururiPrimaryLinks({ pathname }: { pathname?: string }) {
   const activeHref =
-    pathname?.startsWith("/items/") && pathname !== "/items/new"
-      ? "/items"
-      : pathname;
+    pathname?.startsWith("/trades/") || pathname?.startsWith("/mypage/")
+      ? "/mypage"
+      : pathname?.startsWith("/items/") && pathname !== "/items/new"
+        ? "/items"
+        : pathname;
 
   return (
     <nav
       aria-label="主要ページ"
-      className="col-span-full row-start-2 flex flex-wrap gap-1 sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:justify-self-end"
+      className="col-span-full row-start-2 flex flex-wrap justify-center gap-1 border-t border-[var(--line)] pt-2 sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:justify-self-end sm:border-0 sm:pt-0"
     >
       {PRIMARY_ITEMS.map(({ href, label }) => (
         <Link
@@ -97,10 +99,10 @@ export function KururiNavMenu({ variant = "default" }: Props) {
         aria-label="メニュー"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className={`grid h-[37px] w-[37px] cursor-pointer place-items-center rounded-[12px] text-[18px] text-[var(--accent)] transition-colors ${
+        className={`grid size-11 cursor-pointer place-items-center rounded-[12px] text-[18px] text-[var(--accent)] transition-colors ${
           variant === "soft"
             ? "bg-white/80 hover:bg-white"
-            : "bg-[var(--soft)] hover:bg-[#ffe3d3]"
+            : "bg-[var(--soft)] hover:bg-[var(--line)]"
         }`}
       >
         ☰

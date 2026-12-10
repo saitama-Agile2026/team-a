@@ -34,9 +34,66 @@ body {
     Inter, "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
 }
 
+.ui-panel {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--input);
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.ui-button,
+.ui-button-secondary {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  padding: 0.625rem 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ui-button {
+  background: var(--accent);
+  color: var(--button-text);
+}
+
+.ui-button:hover {
+  background: var(--accent-hover);
+}
+
+.ui-button-secondary {
+  border: 1px solid var(--line);
+  background: var(--input);
+  color: var(--text);
+}
+
+.ui-button-secondary:hover {
+  background: var(--soft);
+}
+
+.ui-button:disabled,
+.ui-button-secondary:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.ui-back {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
+select:focus-visible,
+summary:focus-visible,
 a:focus-visible {
   outline: 3px solid #83b2ff;
   outline-offset: 2px;
@@ -56,10 +113,4 @@ a:focus-visible {
   color: #ffffff;
   font-size: 25px;
   flex: none;
-}
-
-/* くるり専用イラストボックス */
-.kururi-illustration {
-  border-radius: 70px 24px 70px 24px;
-  background-color: var(--soft);
 }

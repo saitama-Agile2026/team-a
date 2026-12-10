@@ -5,7 +5,6 @@ import { requireUser } from "@/lib/auth/authz";
 import { getProfileActivityCounts } from "@/lib/profile-activity";
 import { logoutAction } from "./actions";
 import { ProfileActivity } from "./activity";
-import { ProfileActions } from "./profile-actions";
 
 export const metadata: Metadata = {
   title: "マイページ | くるり",
@@ -28,7 +27,7 @@ async function Profile() {
   const counts = await getProfileActivityCounts(user.id);
 
   return (
-    <div className="pb-6">
+    <div className="mx-auto w-full max-w-3xl pb-6">
       {/* Top Profile Banner */}
       <section className="bg-[var(--soft)] px-7 pt-[23px] pb-5 sm:rounded-t-3xl">
         <BrandHeader variant="soft" />
@@ -67,9 +66,6 @@ async function Profile() {
 
       <ProfileActivity counts={counts} />
 
-      {/* Action List */}
-      <ProfileActions />
-
       {/* Account Info Details */}
       <section
         aria-labelledby="account-info-heading"
@@ -99,7 +95,11 @@ async function Profile() {
 
 function ProfileSkeleton() {
   return (
-    <section aria-busy="true" aria-label="読み込み中" className="pb-6">
+    <section
+      aria-busy="true"
+      aria-label="読み込み中"
+      className="mx-auto w-full max-w-3xl pb-6"
+    >
       <div className="bg-[var(--soft)] px-7 pt-[23px] pb-5 sm:rounded-t-3xl">
         <BrandHeader variant="soft" />
         <div className="mt-6 h-7 w-28 animate-pulse rounded-lg bg-[var(--line)]" />

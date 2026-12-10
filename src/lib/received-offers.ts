@@ -1,7 +1,7 @@
 import "server-only";
 import { asc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { items, offerImages, offers, users } from "@/db/schema";
+import { items, offerImages, offers, trades, users } from "@/db/schema";
 
 export type ReceivedOffer = {
   id: number;
@@ -11,6 +11,7 @@ export type ReceivedOffer = {
   condition: string;
   message: string | null;
   status: "pending" | "accepted" | "declined";
+  trade: { id: number; status: "matched" | "completed" | "cancelled" } | null;
   createdAt: string;
   requesterNickname: string;
   images: { id: number; url: string }[];
@@ -48,19 +49,25 @@ export async function listReceivedOffers(
       condition: offers.condition,
       message: offers.message,
       status: offers.status,
+      trade: { id: trades.id, status: trades.status },
       createdAt: offers.createdAt,
       requesterNickname: users.nickname,
     })
     .from(offers)
     .innerJoin(users, eq(users.id, offers.requesterId))
+    .leftJoin(trades, eq(trades.offerId, offers.id))
     .where(eq(offers.itemId, itemId));
 
-  rows.sort((a, b) => {
-    const rank = (status: typeof a.status) => (status === "pending" ? 0 : 1);
-    const byStatus = rank(a.status) - rank(b.status);
-    if (byStatus !== 0) return byStatus;
-    return b.createdAt.getTime() - a.createdAt.getTime();
-  });
+  function rank(row: (typeof rows)[number]) {
+    if (row.trade?.status === "matched") return 0;
+    return row.status === "pending" && !row.trade ? 1 : 2;
+  }
+  rows.sort(
+    (a, b) =>
+      rank(a) - rank(b) ||
+      b.createdAt.getTime() - a.createdAt.getTime() ||
+      b.id - a.id,
+  );
 
   const imagesByOffer = new Map<number, { id: number; url: string }[]>();
   if (rows.length > 0) {
@@ -95,6 +102,7 @@ export async function listReceivedOffers(
       condition: row.condition,
       message: row.message,
       status: row.status,
+      trade: row.trade,
       createdAt: row.createdAt.toISOString(),
       requesterNickname: row.requesterNickname,
       images: imagesByOffer.get(row.id) ?? [],
