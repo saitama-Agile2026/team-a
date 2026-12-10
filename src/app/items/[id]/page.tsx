@@ -4,8 +4,12 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BrandHeader, KururiShell } from "@/components/kururi-shell";
 import { requireUser } from "@/lib/auth/authz";
+import { listItemComments } from "@/lib/comments";
 import { getItem, getItemImages } from "@/lib/items";
+import { listReceivedOffers } from "@/lib/received-offers";
 import { offerUnavailableReason } from "@/lib/validation/offers";
+import { ItemComments } from "./comments";
+import { ReceivedOffers } from "./received-offers";
 
 type Props = { params: Promise<{ id: string }> };
 const statusLabels = {
@@ -44,6 +48,11 @@ async function ItemDetail({ params }: Props) {
   if ((item.status === "closed" || expired) && item.ownerId !== user.id)
     notFound();
   const images = await getItemImages(id);
+  const isOwner = item.ownerId === user.id;
+  const [received, commentList] = await Promise.all([
+    isOwner ? listReceivedOffers(id, user.id) : Promise.resolve(null),
+    item.status === "open" ? listItemComments(id) : Promise.resolve(null),
+  ]);
   return (
     <article className="space-y-5 pt-6">
       <p className="text-sm text-[var(--muted)]">
@@ -86,6 +95,16 @@ async function ItemDetail({ params }: Props) {
           この出品に交換を申し込む
         </Link>
       )}
+      {isOwner && received?.ok ? (
+        <ReceivedOffers
+          itemId={id}
+          itemStatus={item.status}
+          offers={received.offers}
+        />
+      ) : null}
+      {item.status === "open" && commentList?.ok ? (
+        <ItemComments itemId={id} comments={commentList.comments} />
+      ) : null}
       <Link href="/items" className="block text-sm underline">
         出品一覧に戻る
       </Link>

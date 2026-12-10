@@ -8,11 +8,60 @@ import {
   resolveImageUrls,
   StorageNotConfiguredError,
 } from "@/lib/image-storage";
+import { listReceivedOffers } from "@/lib/received-offers";
 import { toFieldErrors } from "@/lib/validation/auth";
 import {
   createOfferSchema,
   offerUnavailableReason,
 } from "@/lib/validation/offers";
+
+/** 届いた要望一覧。出品者本人だけ */
+export async function GET(
+  _request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json(
+        { error: "ログインしてください" },
+        { status: 401 },
+      );
+    }
+    const { id: value } = await params;
+    const itemId = parseRouteId(value);
+    if (itemId === null) {
+      return NextResponse.json(
+        { error: "出品が見つかりません" },
+        { status: 404 },
+      );
+    }
+    const result = await listReceivedOffers(itemId, user.id);
+    if (!result.ok) {
+      return NextResponse.json(
+        { error: result.error },
+        { status: result.status },
+      );
+    }
+    return NextResponse.json(
+      { offers: result.offers },
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
+  } catch {
+    console.error("[offers] failed to list received offers");
+    return NextResponse.json(
+      { error: "要望の取得に失敗しました" },
+      { status: 500 },
+    );
+  }
+}
+
+function parseRouteId(value: string) {
+  const id = Number(value);
+  if (!/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(id) || id > 2147483647)
+    return null;
+  return id;
+}
 
 export async function POST(
   request: Request,
