@@ -53,8 +53,10 @@ export async function recordTradeCheck(
       throw new TradeError(409, "この取引は終了しています");
     const ownCheck =
       trade.ownerId === userId ? trade.ownerCheck : trade.requesterCheck;
-    if (input.check === "ok" && ownCheck === "ok")
-      return { status: trade.status };
+    if (ownCheck === "ok") {
+      if (input.check === "ok") return { status: trade.status };
+      throw new TradeError(409, "送信済みの現物確認は変更できません");
+    }
     const changes =
       trade.ownerId === userId
         ? { ownerCheck: input.check }

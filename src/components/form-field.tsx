@@ -22,14 +22,15 @@ export function FormField({
   const errorId = `${inputId}-error`;
   const hintId = `${inputId}-hint`;
   const describedBy =
-    [error ? errorId : null, hint ? hintId : null].filter(Boolean).join(" ") ||
-    undefined;
+    [error ? errorId : null, hint && !error ? hintId : null]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   return (
     <div className="block">
       <label
         htmlFor={inputId}
-        className="mb-[7px] block text-[12px] font-extrabold text-[var(--text)]"
+        className="mb-[7px] block text-sm font-bold text-[var(--text)]"
       >
         {label}
       </label>
@@ -38,7 +39,7 @@ export function FormField({
         name={name}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={`w-full rounded-[12px] border bg-[var(--input)] text-[13px] text-[var(--text)] placeholder:text-[#a4aab3] transition-colors focus:border-[var(--accent)] ${
+        className={`w-full rounded-[12px] min-h-11 border bg-[var(--input)] text-base text-[var(--text)] placeholder:text-[#a4aab3] transition-colors focus:border-[var(--accent)] ${
           compact ? "px-3 py-[9px]" : "px-[14px] py-[13px]"
         } ${error ? "border-red-500" : "border-[var(--line)]"}`}
         {...rest}
@@ -46,7 +47,7 @@ export function FormField({
       {hint && !error && (
         <p
           id={hintId}
-          className="mt-1 text-[11px] leading-relaxed text-[var(--muted)]"
+          className="mt-1 text-sm leading-relaxed text-[var(--muted)]"
         >
           {hint}
         </p>

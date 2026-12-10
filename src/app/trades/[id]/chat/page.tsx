@@ -16,7 +16,7 @@ export default function TradeChatPage({
 }: PageProps<"/trades/[id]/chat">) {
   return (
     <KururiShell>
-      <div className="space-y-5 px-7 py-6">
+      <div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-6 sm:px-7">
         <BrandHeader />
         <Suspense fallback={<p>読み込んでいます…</p>}>
           <ChatRoom params={params} />
@@ -41,7 +41,7 @@ async function ChatRoom({
 
   return (
     <>
-      <Link href={`/trades/${id}`} className="text-sm underline">
+      <Link href={`/trades/${id}`} className="ui-back">
         取引詳細に戻る
       </Link>
       <div>

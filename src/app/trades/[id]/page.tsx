@@ -5,7 +5,7 @@ import { BrandHeader, KururiShell } from "@/components/kururi-shell";
 import { requireUser } from "@/lib/auth/authz";
 import { parseTradeId } from "@/lib/trade-api";
 import { getTradeDetail, TradeError } from "@/lib/trade-flow";
-import { TradeCheckForm } from "./trade-actions";
+import { TradeAutoRefresh, TradeCheckForm } from "./trade-actions";
 
 const statusLabels = {
   matched: "進行中",
@@ -17,9 +17,9 @@ const checkLabels = { pending: "未確認", ok: "OK", unsatisfied: "不満あり
 export default function TradePage({ params }: PageProps<"/trades/[id]">) {
   return (
     <KururiShell>
-      <div className="space-y-5 px-7 py-6">
+      <div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-6 sm:px-7">
         <BrandHeader />
-        <Link href="/mypage" className="text-sm underline">
+        <Link href="/mypage" className="ui-back">
           マイページに戻る
         </Link>
         <h1 className="text-2xl font-bold">取引詳細</h1>
@@ -47,7 +47,8 @@ async function TradeDetail({
 
   return (
     <>
-      <section className="space-y-2 rounded-xl border border-[var(--line)] p-4">
+      <TradeAutoRefresh active={trade.status === "matched"} />
+      <section className="ui-panel space-y-3" aria-live="polite">
         <h2 className="font-bold">{trade.itemTitle}</h2>
         <p>要望：{trade.offerTitle}</p>
         <p>取引状況：{statusLabels[trade.status]}</p>
@@ -61,10 +62,7 @@ async function TradeDetail({
           </p>
         )}
       </section>
-      <Link
-        href={`/trades/${id}/chat`}
-        className="inline-block rounded-xl bg-[var(--accent)] px-4 py-2 font-bold text-white"
-      >
+      <Link href={`/trades/${id}/chat`} className="ui-button w-full sm:w-auto">
         {trade.status === "matched"
           ? "取引相手とチャット"
           : "チャット履歴を見る"}

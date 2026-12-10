@@ -7,8 +7,7 @@ import {
   TRADE_REASON_LIMIT,
 } from "@/lib/validation/trade";
 
-const buttonClass =
-  "rounded-xl bg-[var(--accent)] px-4 py-2 font-bold text-white disabled:opacity-50";
+const buttonClass = "ui-button";
 const inputClass =
   "w-full rounded-xl border border-[var(--line)] bg-[var(--input)] p-3";
 
@@ -35,6 +34,7 @@ function useTradeSubmit(path: string) {
       if (!response.ok) {
         const result = await response.json().catch(() => null);
         setError(result?.error ?? "処理に失敗しました");
+        if (response.status === 409) router.refresh();
         return;
       }
       onSuccess?.();
@@ -50,6 +50,23 @@ function useTradeSubmit(path: string) {
   return { submit, pending, error };
 }
 
+export function TradeAutoRefresh({ active }: { active: boolean }) {
+  const router = useRouter();
+  useEffect(() => {
+    if (!active) return;
+    function refreshWhenVisible() {
+      if (document.visibilityState === "visible") router.refresh();
+    }
+    const interval = window.setInterval(refreshWhenVisible, 5000);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
+  }, [active, router]);
+  return null;
+}
+
 export function TradeCheckForm({
   tradeId,
   canConfirm,
@@ -59,22 +76,27 @@ export function TradeCheckForm({
 }) {
   const { submit, pending, error } = useTradeSubmit(`/api/trades/${tradeId}`);
   const [reason, setReason] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
+
+  if (!canConfirm || confirmed) {
+    return (
+      <output className="ui-panel block">
+        確認済みです。相手の確認を待っています。
+      </output>
+    );
+  }
 
   return (
-    <section className="space-y-3 rounded-xl border border-[var(--line)] p-4">
+    <section className="ui-panel space-y-3">
       <h2 className="font-bold">現物確認</h2>
-      {canConfirm ? (
-        <button
-          type="button"
-          className={buttonClass}
-          disabled={pending}
-          onClick={() => void submit({ check: "ok" })}
-        >
-          OK
-        </button>
-      ) : (
-        <p>確認済みです。相手の確認を待っています。</p>
-      )}
+      <button
+        type="button"
+        className={buttonClass}
+        disabled={pending}
+        onClick={() => void submit({ check: "ok" }, () => setConfirmed(true))}
+      >
+        OK
+      </button>
       <form
         className="space-y-2"
         onSubmit={(event) => {
@@ -99,7 +121,7 @@ export function TradeCheckForm({
         </p>
         <button
           type="submit"
-          className="rounded-xl border border-[var(--line)] px-4 py-2 font-bold disabled:opacity-50"
+          className="ui-button-secondary"
           disabled={pending}
         >
           不満あり
@@ -128,23 +150,13 @@ export function TradeChat({ tradeId, userId, active, messages }: ChatProps) {
   );
   const [message, setMessage] = useState("");
 
-  useEffect(() => {
-    if (!active) return;
-    const interval = window.setInterval(() => {
-      if (document.visibilityState === "visible") router.refresh();
-    }, 5000);
-    return () => window.clearInterval(interval);
-  }, [active, router]);
-
   return (
-    <section
-      aria-label="メッセージ"
-      className="space-y-4 rounded-xl border border-[var(--line)] p-4"
-    >
+    <section aria-label="メッセージ" className="ui-panel space-y-4">
+      <TradeAutoRefresh active={active} />
       <div className="flex justify-end">
         <button
           type="button"
-          className="text-sm underline"
+          className="ui-back"
           onClick={() => router.refresh()}
         >
           メッセージを更新

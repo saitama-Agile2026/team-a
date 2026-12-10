@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BrandHeader, KururiShell } from "@/components/kururi-shell";
@@ -46,10 +46,10 @@ async function Offer({ params }: Props) {
     );
   return (
     <>
-      <h1 className="mx-auto mt-6 w-full max-w-[clamp(32rem,67vw,64rem)] text-2xl font-bold">
+      <h1 className="mx-auto mt-6 w-full max-w-3xl text-2xl font-bold">
         交換を申し込む
       </h1>
-      <p className="mx-auto my-4 w-full max-w-[clamp(32rem,67vw,64rem)] text-sm break-words">
+      <p className="mx-auto my-4 w-full max-w-3xl text-sm break-words">
         「{item.title}」と交換する、あなたの差し出す物を入力してください。
       </p>
       <ItemForm offerItemId={id} />
