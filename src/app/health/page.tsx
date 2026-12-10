@@ -3,6 +3,7 @@ import path from "node:path";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
+import { requireAdmin } from "@/lib/auth/authz";
 
 // Cache Components配下では、キャッシュしない動的データ（今回はDB接続確認）を
 // 使うページは`instant = false`にしないとプリレンダーでエラーになる
@@ -63,7 +64,14 @@ async function checkImage() {
 }
 
 // Vercel⇔Neonの接続確認用。本番の秘密情報は表示しない。
+// DBエラーの内容をそのまま表示するため、本番（next start / Vercel）では管理者のみ。
+// 管理者以外には requireAdmin が404を返す（未ログインはログイン画面へ）。
+// `bun run dev`（ローカル）ではセットアップ確認に使うため誰でも見られる。
 export default async function HealthPage() {
+  if (process.env.NODE_ENV !== "development") {
+    await requireAdmin();
+  }
+
   const result = await checkDb();
   const imageResult = await checkImage();
   const env = process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? "unknown";

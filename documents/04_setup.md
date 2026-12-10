@@ -68,7 +68,7 @@ bun run dev
 
 | 確認項目 | 方法 |
 |---|---|
-| Neonに接続できている | `http://localhost:3000/health` で🟢接続OK・usersテーブル件数が表示される |
+| Neonに接続できている | `http://localhost:3000/health` で🟢接続OK・usersテーブル件数が表示される（`bun run dev`ではログイン不要。本番では管理者のみ） |
 | テーブル内容を見たい | `bun run db:studio` → Drizzle Studioで閲覧（**編集・削除はしない**） |
 | Next.jsが動いてる | `http://localhost:3000` が表示される |
 

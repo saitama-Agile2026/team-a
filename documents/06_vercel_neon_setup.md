@@ -61,7 +61,7 @@ bun run db:migrate
 
 ## 5. 接続確認
 
-新しく追加した確認用ページ `/health`（[src/app/health/page.tsx](../src/app/health/page.tsx)）にアクセスする。
+新しく追加した確認用ページ `/health`（[src/app/health/page.tsx](../src/app/health/page.tsx)）にアクセスする。本番では管理者（`role = admin`）でログインしている必要がある（管理者以外は404、未ログインはログイン画面へ）。
 
 ```
 https://〈本番ドメイン〉/health
@@ -128,4 +128,4 @@ https://〈本番ドメイン〉/health
 
 ## 7. 確認できたら
 
-`/health`はDBのエラー内容が誰でも見える状態のページなので、本番公開前には削除または管理者限定にする（[03_milestones.md](03_milestones.md) M4に追記済み）。
+`/health`はDBのエラー内容を表示するページのため、本番（`bun run dev`以外）では管理者のみ閲覧できるようにしてある（M4で対応済み）。
