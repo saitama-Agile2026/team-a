@@ -83,5 +83,4 @@ flowchart LR
 
 ## その他の注意
 
-- `/health`ページ（[src/app/health/page.tsx](./src/app/health/page.tsx)）はDB接続エラーの内容がそのまま表示される検証用ページ。`bun run dev`では誰でも見られるが、本番（`next start`/Vercel）では`requireAdmin`で管理者限定にしている。この制限を外さないこと。
 - `S3_PUBLIC_BASE_URL`（画像ストレージの公開URL、読み取り専用）は開発・本番共通でNeon Object Storageに接続する。画像アップロード機能(M2)本体が使う書き込み用の認証情報はまだ無く、実装時に別途PMから共有される。

@@ -34,7 +34,7 @@ gantt
 - [x] [Infra] Dockerに依存しない構成に変更し、開発環境もNeon（DB・Object Storage共通）に直結（経緯は[02_tech_spec.md](02_tech_spec.md)5章）
 - [x] [DB] Drizzle導入、[05_db_design.md](05_db_design.md)の設計（完成形）でスキーマ化（drizzle-kit）
 - [x] [Infra] `.env.example`作成、[04_setup.md](04_setup.md)にセットアップ手順を記載（クローン後に本番の値を一切入れずに起動できることを確認）
-- [x] [Infra] Neon本番プロジェクト作成・`DATABASE_URL`登録・接続確認（`/health`で確認済み。手順は[06_vercel_neon_setup.md](06_vercel_neon_setup.md)）
+- [x] [Infra] Neon本番プロジェクト作成・`DATABASE_URL`登録・接続確認（`/health`で確認済み。`/health`はM4で削除。手順は[06_vercel_neon_setup.md](06_vercel_neon_setup.md)）
 - [x] [Infra] Vercelプロジェクト作成、デプロイ確認
 - [x] [Infra] Neon Object Storage（本番用バケット）の作成・CORS設定・public_read設定・アップロード動作確認（[#16](https://github.com/saitama-Agile2026/team-a/issues/16)）
 - [x] [Infra] GitHub Actionsでlint/typecheck/buildのCI設定（[#17](https://github.com/saitama-Agile2026/team-a/issues/17)）
@@ -85,7 +85,7 @@ gantt
 - [x] [Sec] CSRF対策確認（SameSite Cookie＋Originヘッダー検証。当初案のトークン方式から変更、[02_tech_spec.md](02_tech_spec.md) 9章）
 - [ ] [Sec] SQLインジェクション対策確認（Drizzleのパラメータ化を前提に念のため確認）
 - [ ] [Sec] メールアドレス非表示（ニックネームのみ表示）の確認
-- [x] [Sec] 動作確認用の`/health`ページを削除または管理者限定にする（DBエラー内容が誰でも見える状態のため）→ 本番は管理者限定に変更
+- [x] [Sec] 動作確認用の`/health`ページを削除または管理者限定にする（DBエラー内容が誰でも見える状態のため）→ 削除
 - [ ] [BE][FE] 管理者機能（アカウント無効化、出品・コメント削除）
 - [x] [Doc] 取引禁止物のルール明記（ガイドラインページ `/guidelines`、出品・要望フォームからリンク）
 - [ ] [QA] 結合テスト・バグ修正
