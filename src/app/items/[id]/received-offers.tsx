@@ -87,13 +87,18 @@ function OfferCard({
       );
       const data = (await response.json().catch(() => null)) as {
         error?: string;
+        tradeId?: number;
       } | null;
       if (!response.ok) {
         setError(data?.error ?? "承諾に失敗しました");
         setPending(false);
         return;
       }
-      router.refresh();
+      if (data?.tradeId) {
+        router.push(`/trades/${data.tradeId}`);
+      } else {
+        router.refresh();
+      }
     } catch {
       setError("承諾に失敗しました");
       setPending(false);

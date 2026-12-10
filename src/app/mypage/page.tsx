@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BrandHeader, KururiShell } from "@/components/kururi-shell";
 import { requireUser } from "@/lib/auth/authz";
+import { getProfileActivityCounts } from "@/lib/profile-activity";
 import { logoutAction } from "./actions";
+import { ProfileActivity } from "./activity";
 import { ProfileActions } from "./profile-actions";
 
 export const metadata: Metadata = {
@@ -23,6 +25,7 @@ export default function MyPage() {
 async function Profile() {
   // proxy.ts の楽観的チェックに加え、DBの最新状態（無効化など）をここで確認する
   const user = await requireUser();
+  const counts = await getProfileActivityCounts(user.id);
 
   return (
     <div className="pb-6">
@@ -62,87 +65,7 @@ async function Profile() {
         </div>
       </section>
 
-      {/* Stats Bar */}
-      <section
-        aria-label="交換実績"
-        className="mx-7 my-[18px] grid grid-cols-3 gap-px overflow-hidden rounded-[16px] border border-[var(--line)] bg-[var(--line)]"
-      >
-        <div className="bg-[var(--input)] px-0.5 py-[14px] text-center">
-          <strong className="block text-[20px] font-extrabold text-[var(--text)]">
-            12
-          </strong>
-          <span className="mt-[5px] block text-[10px] text-[var(--muted)]">
-            出品したモノ
-          </span>
-        </div>
-        <div className="bg-[var(--input)] px-0.5 py-[14px] text-center">
-          <strong className="block text-[20px] font-extrabold text-[var(--text)]">
-            8
-          </strong>
-          <span className="mt-[5px] block text-[10px] text-[var(--muted)]">
-            交換成立
-          </span>
-        </div>
-        <div className="bg-[var(--input)] px-0.5 py-[14px] text-center">
-          <strong className="block text-[20px] font-extrabold text-[var(--text)]">
-            4.9 ★
-          </strong>
-          <span className="mt-[5px] block text-[10px] text-[var(--muted)]">
-            評価
-          </span>
-        </div>
-      </section>
-
-      {/* Items Showcase Section */}
-      <section aria-labelledby="listed-items-heading">
-        <div className="flex items-center justify-between px-7 pt-[5px] pb-[13px]">
-          <h2
-            id="listed-items-heading"
-            className="text-[16px] font-bold text-[var(--text)]"
-          >
-            出品中のモノ
-          </h2>
-          <span className="text-[11px] font-extrabold text-[var(--accent)]">
-            すべて見る ›
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 px-7 sm:gap-5">
-          <article className="overflow-hidden rounded-[15px] border border-[var(--line)] bg-[var(--input)]">
-            <div
-              aria-hidden="true"
-              className="grid h-[100px] place-items-center bg-[var(--soft)] text-[55px] leading-none"
-            >
-              📚
-            </div>
-            <div className="px-[11px] py-[10px]">
-              <b className="block text-[12px] font-bold text-[var(--text)]">
-                参考書セット
-              </b>
-              <span className="mt-[5px] block text-[10px] text-[var(--muted)]">
-                交換募集中・状態良好
-              </span>
-            </div>
-          </article>
-
-          <article className="overflow-hidden rounded-[15px] border border-[var(--line)] bg-[var(--input)]">
-            <div
-              aria-hidden="true"
-              className="grid h-[100px] place-items-center bg-[var(--soft)] text-[55px] leading-none"
-            >
-              ✏️
-            </div>
-            <div className="px-[11px] py-[10px]">
-              <b className="block text-[12px] font-bold text-[var(--text)]">
-                文房具セット
-              </b>
-              <span className="mt-[5px] block text-[10px] text-[var(--muted)]">
-                交換募集中・未使用
-              </span>
-            </div>
-          </article>
-        </div>
-      </section>
+      <ProfileActivity counts={counts} />
 
       {/* Action List */}
       <ProfileActions />
