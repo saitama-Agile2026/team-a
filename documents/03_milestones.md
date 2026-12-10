@@ -82,7 +82,7 @@ gantt
 
 - [ ] [Sec] 認可チェック総点検（DM・編集・承諾などIDなりすまし対策）
 - [ ] [Sec] XSS対策確認（出力エスケープ）
-- [ ] [Sec] CSRF対策確認（SameSite Cookie＋トークン）
+- [x] [Sec] CSRF対策確認（SameSite Cookie＋Originヘッダー検証。当初案のトークン方式から変更、[02_tech_spec.md](02_tech_spec.md) 9章）
 - [ ] [Sec] SQLインジェクション対策確認（Drizzleのパラメータ化を前提に念のため確認）
 - [ ] [Sec] メールアドレス非表示（ニックネームのみ表示）の確認
 - [x] [Sec] 動作確認用の`/health`ページを削除または管理者限定にする（DBエラー内容が誰でも見える状態のため）→ 本番は管理者限定に変更
