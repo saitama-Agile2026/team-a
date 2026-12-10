@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/authz";
 import { listItemComments, postItemComment } from "@/lib/comments";
+import { rejectCrossOrigin } from "@/lib/same-origin";
 import { toFieldErrors } from "@/lib/validation/auth";
 import { commentSchema } from "@/lib/validation/comment";
 
@@ -45,18 +46,8 @@ export async function GET(_request: Request, { params }: RouteContext) {
 
 /** 公開コメントの投稿。ログイン済みで、出品が open のときだけ */
 export async function POST(request: Request, { params }: RouteContext) {
-  const protocol =
-    request.headers.get("x-forwarded-proto") ??
-    new URL(request.url).protocol.replace(":", "");
-  if (
-    request.headers.get("origin") !==
-    `${protocol}://${request.headers.get("host")}`
-  ) {
-    return NextResponse.json(
-      { error: "送信元を確認できませんでした" },
-      { status: 403 },
-    );
-  }
+  const rejected = rejectCrossOrigin(request);
+  if (rejected) return rejected;
   if (
     !request.headers
       .get("content-type")

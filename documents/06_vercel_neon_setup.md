@@ -8,7 +8,7 @@
 flowchart LR
     neon[Neon\n接続文字列を発行] --> vercel[Vercelの\nEnvironment Variables]
     vercel --> redeploy[Redeploy]
-    redeploy --> check["/health ページで確認"]
+    redeploy --> check["ログインして出品一覧で確認"]
 ```
 
 マイグレーション（テーブル作成）はVercel上では実行しない。PMが手元で`.env.local`を一時的に本番向けに差し替えて`bun run db:migrate`する、既存の運用ルール（[02_tech_spec.md](02_tech_spec.md)6章）のまま。
@@ -61,16 +61,14 @@ bun run db:migrate
 
 ## 5. 接続確認
 
-新しく追加した確認用ページ `/health`（[src/app/health/page.tsx](../src/app/health/page.tsx)）にアクセスする。
-
-```
-https://〈本番ドメイン〉/health
-```
+本番ドメインでログインし、出品一覧（`https://〈本番ドメイン〉/items`）を開く。
 
 | 表示 | 意味 |
 |---|---|
-| 🟢 接続OK・usersテーブル件数: 0件 | Neonに繋がっていて、マイグレーションも反映済み |
-| 🔴 接続NG・エラーメッセージ表示 | `DATABASE_URL`の値、または4章のマイグレーションが未実施かを確認 |
+| ログインでき、出品一覧が表示される（0件でもよい） | Neonに繋がっていて、マイグレーションも反映済み |
+| ログインできない・エラー画面になる | `DATABASE_URL`の値、または4章のマイグレーションが未実施かを確認。詳細はVercelのRuntime Logsで見る |
+
+（以前は確認用ページ`/health`を使っていたが、DBのエラー内容が誰でも見える状態だったためM4で削除した）
 
 ## 6. 画像ストレージ（Neon Object Storage）の動作確認
 
@@ -105,27 +103,24 @@ https://〈本番ドメイン〉/health
    `s3_endpoint`は`https://<branch_id>.storage.c-<N>.<region>.aws.neon.tech`の形（`<N>`と`<region>`はプロジェクトによって決まる値で、レスポンスを見るまで分からない）
 4. `S3_PUBLIC_BASE_URL`には**`s3_endpoint` + `/` + バケット名**を入れる
    - 例：`s3_endpoint`が`https://br-shy-truth-azy59lhx.storage.c-2.us-east-2.aws.neon.tech`、バケット名が`images`なら → `S3_PUBLIC_BASE_URL=https://br-shy-truth-azy59lhx.storage.c-2.us-east-2.aws.neon.tech/images`
-   - （`health-check.jpg`を置いた場合の実際の公開URLは、このベース+`/health-check.jpg`になる）
+   - 保存した画像の公開URLは、このベース+`/`+オブジェクトのキーになる
 
 `storage`エンドポイントが404の場合、そのブランチでObject Storageが有効になっていない（Object Storageは2026年11月時点でベータ機能）。
 
 ### 6-3. 動作確認手順
 
-開発環境も本番と共通の`S3_PUBLIC_BASE_URL`を`.env.local`に設定する方針になったため（[02_tech_spec.md](02_tech_spec.md)3章）、開発環境でも実際にNeon Object Storageバケットへ接続して確認する（`S3_PUBLIC_BASE_URL`が未設定の場合のみ`public/health-check.svg`にフォールバックする）。Vercel（本番）側では以下の手順が必要。
+開発環境も本番と共通の`S3_PUBLIC_BASE_URL`を`.env.local`に設定する方針になったため（[02_tech_spec.md](02_tech_spec.md)3章）、開発環境でも実際にNeon Object Storageバケットへ接続して確認する。Vercel（本番）側では以下の手順が必要。
 
-1. 確認用の画像ファイルを`health-check.jpg`という名前でバケットに置く（ファイル名固定。コード側の`HEALTH_CHECK_OBJECT_KEY`と一致させる必要がある）
-2. 6-2の手順でバケットの公開URLのベースを控える
-3. Vercel dashboard → 対象プロジェクト → **Settings → Environment Variables** に`S3_PUBLIC_BASE_URL`を追加（値＝2のベースURL。`Production`のみでよい）
-4. 2章と同様に**再デプロイ**
-5. `https://〈本番ドメイン〉/health`にアクセスし、「画像ストレージ確認」欄が🟢・画像が表示されることを確認
+1. 6-2の手順でバケットの公開URLのベースを控える
+2. Vercel dashboard → 対象プロジェクト → **Settings → Environment Variables** に`S3_PUBLIC_BASE_URL`を追加（値＝1のベースURL。`Production`のみでよい）
+3. 2章と同様に**再デプロイ**
+4. 本番ドメインでログインし、画像付きの出品の詳細ページを開いて画像が表示されることを確認
 
-`S3_PUBLIC_BASE_URL`は画像アップロード機能（M2）実装時にも、保存したオブジェクトの公開URLを組み立てるために使い回す想定の変数。`/health`専用の値ではない。
+`S3_PUBLIC_BASE_URL`は、保存したオブジェクトの公開URLを組み立てるために画像アップロード機能（M2）で使う変数。
 
 | 表示 | 意味 |
 |---|---|
-| 🟢 表示OK・画像が見える | バケットの公開URLから正常に取得できている |
-| 🔴 表示NG・エラーメッセージ | `S3_PUBLIC_BASE_URL`の値（`postgresql://`を入れていないか等）、`health-check.jpg`の配置、またはpublic_read設定を確認 |
+| 画像が表示される | バケットの公開URLから正常に取得できている |
+| 画像が表示されない | `S3_PUBLIC_BASE_URL`の値（`postgresql://`を入れていないか等）、またはpublic_read設定を確認 |
 
-## 7. 確認できたら
-
-`/health`はDBのエラー内容が誰でも見える状態のページなので、本番公開前には削除または管理者限定にする（[03_milestones.md](03_milestones.md) M4に追記済み）。
+（以前の確認用ページ`/health`はM4で削除した。そのためバケットに置いていた確認用画像`health-check.jpg`はもう使っていない）

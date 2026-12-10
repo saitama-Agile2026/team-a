@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/authz";
 import { StorageNotConfiguredError, storeImages } from "@/lib/image-storage";
+import { rejectCrossOrigin } from "@/lib/same-origin";
 import {
   getUploadFiles,
   prepareImage,
@@ -9,16 +10,8 @@ import {
 } from "@/lib/upload";
 
 export async function POST(request: Request) {
-  const protocol =
-    request.headers.get("x-forwarded-proto") ??
-    new URL(request.url).protocol.replace(":", "");
-  const expectedOrigin = `${protocol}://${request.headers.get("host")}`;
-  if (request.headers.get("origin") !== expectedOrigin) {
-    return NextResponse.json(
-      { error: "送信元を確認できませんでした" },
-      { status: 403 },
-    );
-  }
+  const rejected = rejectCrossOrigin(request);
+  if (rejected) return rejected;
   try {
     const user = await getCurrentUser();
     if (!user)

@@ -18,6 +18,7 @@ const MENU_ITEMS = [
   { href: "/", label: "トップ" },
   { href: "/login", label: "ログイン" },
   { href: "/register", label: "会員登録" },
+  { href: "/guidelines", label: "取引禁止物" },
 ] as const;
 
 export function KururiPrimaryNav() {

@@ -137,3 +137,33 @@ siw-barter/
 ## 8. テーブル定義
 
 [01_proposal.md](01_proposal.md) 内の「テーブル案」をそのまま採用。変更があれば本ドキュメントではなくproposal側を更新し、ここでは参照のみとする。
+
+## 9. CSRF対策
+
+**方針：SameSite Cookie＋Originヘッダー検証。CSRFトークンは使わない。**
+
+当初の企画書では「SameSite Cookie＋トークン」としていたが、M4で実装に合わせて上記に確定した。
+
+| 対象 | 対策 |
+|---|---|
+| セッションCookie（Auth.js） | Auth.jsの既定値（`SameSite=Lax`・`HttpOnly`・HTTPSでは`Secure`）をそのまま使う。別サイトからのPOSTにはCookieが付かない |
+| 自作の書き込みAPI（`src/app/api/**` のPOST等） | 処理の先頭で`rejectCrossOrigin(request)`（[src/lib/same-origin.ts](../src/lib/same-origin.ts)）を呼ぶ。`Origin`ヘッダーが自サイト（`x-forwarded-proto`＋`host`）と一致しなければ403。`Origin`が無いリクエストも拒否する |
+| Server Actions（`"use server"`） | Next.jsが`Origin`と`Host`を自動で照合するため追加対応なし |
+| Auth.jsのエンドポイント（`/api/auth/**`） | Auth.js自身のCSRFトークンで保護される |
+
+### トークン方式にしなかった理由
+
+- 書き込みはすべて`fetch`からのJSON／multipart送信で、モダンブラウザは同一オリジンのPOSTにも`Origin`ヘッダーを付けるため、Origin照合で別サイトからの送信を確実に判別できる
+- `SameSite=Lax`と組み合わせて二重に防げており、トークンの発行・埋め込み・検証を各画面に足すコストに見合わない
+- 学内限定のサービスで、古いブラウザ（`Origin`を送らないもの）への対応は不要
+
+### 新しく書き込みAPIを作るとき
+
+POST／PUT／PATCH／DELETEのRoute Handlerでは、認証チェックより前に必ず以下を入れる。
+
+```ts
+const rejected = rejectCrossOrigin(request);
+if (rejected) return rejected;
+```
+
+GETではデータを変更しないこと（GETはOrigin検証の対象外のため）。
