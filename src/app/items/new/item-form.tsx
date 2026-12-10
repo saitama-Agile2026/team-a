@@ -257,6 +257,20 @@ export function ItemForm({ offerItemId }: { offerItemId?: number }) {
             error={errors.wantedCategory}
           />
         )}
+        <p className="rounded-xl bg-[var(--soft)] p-3 text-xs leading-[1.7]">
+          現金・金券・危険物・お酒・タバコ・偽物などは
+          {offerItemId ? "交換に出せません" : "出品できません"}。
+          {/* 入力中の内容を失わないよう別タブで開く */}
+          <Link
+            href="/guidelines"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-bold text-[var(--accent)] underline"
+          >
+            取引禁止物ガイドライン（別タブ）
+          </Link>
+          を確認してください。
+        </p>
         <button
           type="submit"
           disabled={preparing || pending}
