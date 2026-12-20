@@ -1,7 +1,9 @@
 "use client";
 
+import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
+import { ConfirmActionButton } from "@/components/confirm-action-button";
 import { FormTextarea } from "@/components/form-textarea";
 import { Button } from "@/components/ui/button";
 import { COMMENT_MAX_LENGTH } from "@/lib/validation/comment";
@@ -16,9 +18,12 @@ type PublicComment = {
 export function ItemComments({
   itemId,
   comments,
+  isAdmin = false,
 }: {
   itemId: number;
   comments: PublicComment[];
+  /** 管理者には各コメントに削除ボタンを出す（権限はAPI側でも必ず確認する） */
+  isAdmin?: boolean;
 }) {
   return (
     <section className="space-y-4" aria-labelledby="comments-heading">
@@ -41,7 +46,36 @@ export function ItemComments({
         <ul className="space-y-3">
           {comments.map((comment) => (
             <li key={comment.id} className="space-y-1 rounded-xl border p-4">
-              <p className="text-sm font-semibold">{comment.authorNickname}</p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-semibold">
+                  {comment.authorNickname}
+                </p>
+                {isAdmin ? (
+                  <ConfirmActionButton
+                    label={
+                      <>
+                        <Trash2 aria-hidden="true" />
+                        削除
+                      </>
+                    }
+                    ariaLabel={`${comment.authorNickname}さんのコメントを削除`}
+                    title="このコメントを削除しますか？"
+                    description={
+                      <p className="break-words whitespace-pre-wrap">
+                        {comment.authorNickname}さん：{comment.body}
+                      </p>
+                    }
+                    confirmLabel="削除する"
+                    request={{
+                      url: `/api/admin/comments/${comment.id}`,
+                      method: "DELETE",
+                    }}
+                    variant="ghost"
+                    size="sm"
+                    className="text-destructive hover:text-destructive"
+                  />
+                ) : null}
+              </div>
               <p className="text-sm break-words whitespace-pre-wrap">
                 {comment.body}
               </p>

@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { items, offers, trades } from "@/db/schema";
+import { items, offers, trades, users } from "@/db/schema";
 
 const ALREADY_MATCHED = "既に成立済みです";
 
@@ -64,6 +64,15 @@ export async function acceptOffer(
       }
       if (offer.requesterId === item.ownerId) {
         throw new OfferActionError(400, "自分の要望は承諾できません");
+      }
+      // 無効化されたユーザーの要望は一覧にも出さないので、存在しないものとして扱う
+      const [requester] = await tx
+        .select({ isActive: users.isActive })
+        .from(users)
+        .where(eq(users.id, offer.requesterId))
+        .limit(1);
+      if (!requester?.isActive) {
+        throw new OfferActionError(404, "要望が見つかりません");
       }
       if (offer.status !== "pending") {
         throw new OfferActionError(409, "この要望は承諾できません");

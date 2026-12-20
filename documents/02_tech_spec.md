@@ -196,3 +196,16 @@ if (rejected) return rejected;
 ```
 
 GETではデータを変更しないこと（GETはOrigin検証の対象外のため）。
+
+### 管理者API（`/api/admin/**`）
+
+管理者専用のAPIは、共通のチェック`authorizeAdmin(request)`（[src/lib/admin-api.ts](../src/lib/admin-api.ts)）を先頭で呼ぶ。順番は ①書き込みのOrigin照合（403）→ ②未ログイン（401）→ ③管理者でない（403）。権限はJWTではなくDBの最新の`role`・`is_active`で判定する。
+
+| メソッド・パス | 内容 |
+|---|---|
+| `GET /api/admin/users` | ユーザー一覧（メールアドレス含む） |
+| `PATCH /api/admin/users/:id` | `{ "isActive": boolean }` で無効化・再有効化（自分自身の無効化は400） |
+| `DELETE /api/admin/items/:id` | 出品を`closed`にし、進行中の取引を`cancelled`にする |
+| `DELETE /api/admin/comments/:id` | コメントの削除 |
+
+運用手順（管理者権限の付与など）は [06_vercel_neon_setup.md](06_vercel_neon_setup.md) 7章。
