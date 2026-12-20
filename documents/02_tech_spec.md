@@ -204,8 +204,8 @@ GETではデータを変更しないこと（GETはOrigin検証の対象外の�
 | メソッド・パス | 内容 |
 |---|---|
 | `GET /api/admin/users` | ユーザー一覧（メールアドレス含む） |
-| `PATCH /api/admin/users/:id` | `{ "isActive": boolean }` で無効化・再有効化（自分自身の無効化は400） |
-| `DELETE /api/admin/items/:id` | 出品を`closed`にし、進行中の取引を`cancelled`にする |
+| `PATCH /api/admin/users/:id` | `{ "isActive": boolean }` で無効化・再有効化（自分自身の無効化は400）。無効化すると進行中の取引もキャンセルし、`cancelledTradeIds` を返す |
+| `DELETE /api/admin/items/:id` | 出品を`closed`にし、進行中の取引を`cancelled`、未対応の要望を`declined`にする |
 | `DELETE /api/admin/comments/:id` | コメントの削除 |
 
 運用手順（管理者権限の付与など）は [06_vercel_neon_setup.md](06_vercel_neon_setup.md) 7章。

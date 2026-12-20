@@ -31,9 +31,15 @@ function offerFilter(userId: number, sent: boolean) {
     .select({ id: users.id })
     .from(users)
     .where(and(eq(users.id, offers.requesterId), eq(users.isActive, true)));
+  // 送った要望からは、出品者が無効化されて見えなくなった出品への要望を除く
+  const activeOwner = db
+    .select({ id: items.id })
+    .from(items)
+    .innerJoin(users, eq(users.id, items.ownerId))
+    .where(and(eq(items.id, offers.itemId), eq(users.isActive, true)));
   return and(
     sent
-      ? eq(offers.requesterId, userId)
+      ? and(eq(offers.requesterId, userId), exists(activeOwner))
       : and(eq(items.ownerId, userId), exists(activeRequester)),
     ne(offers.status, "accepted"),
     notExists(existingTrade),

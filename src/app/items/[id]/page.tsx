@@ -166,7 +166,7 @@ async function ItemDetail({ params }: Props) {
                 {item.status === "matched"
                   ? "この出品には進行中の取引があり、削除すると取引もキャンセルされます。"
                   : null}
-                この操作は画面からは元に戻せません。
+                未対応の要望は「見送り」になります。この操作は画面からは元に戻せません。
               </p>
             }
             confirmLabel="削除する"

@@ -20,6 +20,7 @@ export type PostCommentResult =
   | { ok: false; status: 400 | 404 | 409; error: string };
 
 const NOT_OPEN = "成立前のみコメントできます";
+const NOT_FOUND = "出品が見つかりません";
 
 /** 出品が open のときだけ、公開コメントを古い順で返す（無効化ユーザーのコメントを除く） */
 export async function listItemComments(
@@ -28,9 +29,11 @@ export async function listItemComments(
   const [item] = await db
     .select({ status: items.status })
     .from(items)
-    .where(eq(items.id, itemId))
+    .innerJoin(users, eq(users.id, items.ownerId))
+    // 無効化されたユーザーの出品は、一覧・詳細と同じく存在しないものとして扱う
+    .where(and(eq(items.id, itemId), eq(users.isActive, true)))
     .limit(1);
-  if (!item) return { ok: false, status: 404, error: "出品が見つかりません" };
+  if (!item) return { ok: false, status: 404, error: NOT_FOUND };
   if (item.status !== "open") {
     return { ok: false, status: 409, error: NOT_OPEN };
   }
@@ -73,12 +76,18 @@ export async function postItemComment(
   try {
     const createdId = await db.transaction(async (tx) => {
       const [item] = await tx
-        .select({ status: items.status })
+        .select({ status: items.status, ownerId: items.ownerId })
         .from(items)
         .where(eq(items.id, itemId))
         .limit(1)
         .for("update");
-      if (!item) throw new CommentActionError(404, "出品が見つかりません");
+      if (!item) throw new CommentActionError(404, NOT_FOUND);
+      const [owner] = await tx
+        .select({ isActive: users.isActive })
+        .from(users)
+        .where(eq(users.id, item.ownerId))
+        .limit(1);
+      if (!owner?.isActive) throw new CommentActionError(404, NOT_FOUND);
       if (item.status !== "open") throw new CommentActionError(409, NOT_OPEN);
 
       const [created] = await tx

@@ -57,7 +57,11 @@ export async function PATCH(request: Request, { params }: RouteContext) {
         { status: result.status },
       );
     }
-    return adminJson({ id: targetId, isActive: result.isActive });
+    return adminJson({
+      id: targetId,
+      isActive: result.isActive,
+      cancelledTradeIds: result.cancelledTradeIds,
+    });
   } catch {
     return adminServerError("update user", "アカウントの更新に失敗しました");
   }
