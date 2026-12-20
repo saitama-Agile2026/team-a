@@ -1,16 +1,20 @@
 "use client";
 
+import { CircleAlert, CircleCheck, Info } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useRef, useState } from "react";
 import { FormField } from "@/components/form-field";
+import { FormSelect } from "@/components/form-select";
+import { FormTextarea } from "@/components/form-textarea";
 import { ItemImagePicker } from "@/components/item-image-picker";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { type FieldErrors, toFieldErrors } from "@/lib/validation/auth";
 import { createItemSchema, ITEM_CONDITIONS } from "@/lib/validation/items";
 import { createOfferSchema } from "@/lib/validation/offers";
 
-const textareaClass =
-  "w-full rounded-xl border border-[var(--line)] bg-white p-3 text-sm";
 const longFields = [
   {
     name: "description",
@@ -117,194 +121,145 @@ export function ItemForm({ offerItemId }: { offerItemId?: number }) {
 
   if (sent)
     return (
-      <div className="ui-panel mx-auto my-5 w-full max-w-3xl space-y-4">
-        <output className="block font-bold">
-          交換の要望を送信しました。出品者の確認をお待ちください。
-        </output>
-        <Link href={`/items/${offerItemId}`} className="ui-button-secondary">
-          出品詳細に戻る
-        </Link>
-        <Link href="/mypage/activity/sent" className="ui-button">
-          送った要望を確認
-        </Link>
-      </div>
+      <Card className="gap-4 py-6">
+        <CardContent className="flex flex-col items-center gap-4 text-center">
+          <CircleCheck className="size-12 text-success" aria-hidden="true" />
+          <output className="block font-bold">
+            交換の要望を送信しました。出品者の確認をお待ちください。
+          </output>
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <Button asChild variant="outline">
+              <Link href={`/items/${offerItemId}`}>出品詳細に戻る</Link>
+            </Button>
+            <Button asChild>
+              <Link href="/mypage/activity/sent">送った要望を確認</Link>
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
     );
 
   return (
-    <form
-      onSubmit={submit}
-      className="ui-panel mx-auto w-full max-w-3xl space-y-5"
-    >
-      <fieldset disabled={pending} className="space-y-5">
-        <legend className="mb-4 text-lg font-bold">
-          {offerItemId ? "差し出す物の情報" : "出品する物の情報"}
-        </legend>
-        <ItemImagePicker
-          files={images}
-          disabled={pending}
-          onChange={setImages}
-          onBusyChange={setPreparing}
-        />
-        {errors.imageKeys && (
-          <p role="alert" className="text-sm text-red-600">
-            {errors.imageKeys}
-          </p>
-        )}
-        <FormField
-          name="title"
-          label={offerItemId ? "差し出す物のタイトル" : "タイトル"}
-          maxLength={100}
-          required
-          error={errors.title}
-        />
-        <FormField
-          name="category"
-          label="カテゴリ"
-          placeholder="教科書、機材、日用品など"
-          maxLength={50}
-          required
-          error={errors.category}
-        />
-        <div>
-          <label htmlFor="condition" className="mb-2 block text-sm font-bold">
-            商品の状態
-          </label>
-          <select
-            id="condition"
-            name="condition"
-            required
-            defaultValue=""
-            aria-invalid={!!errors.condition}
-            aria-describedby={errors.condition ? "condition-error" : undefined}
-            className={textareaClass}
-          >
-            <option value="" disabled>
-              選んでください
-            </option>
-            {ITEM_CONDITIONS.map((condition) => (
-              <option key={condition} value={condition}>
-                {condition}
-              </option>
-            ))}
-          </select>
-          {errors.condition && (
-            <p
-              id="condition-error"
-              role="alert"
-              className="text-sm text-red-600"
-            >
-              {errors.condition}
-            </p>
-          )}
-        </div>
-        {longFields
-          .filter((field) => !offerItemId || field.name === "description")
-          .map((field) => (
-            <div key={field.name}>
-              <label
-                htmlFor={field.name}
-                className="mb-2 block text-sm font-bold"
-              >
-                {field.label}
-              </label>
-              <textarea
-                id={field.name}
-                name={field.name}
-                maxLength={field.max}
-                required={field.required}
-                rows={4}
-                aria-invalid={!!errors[field.name]}
-                aria-describedby={
-                  errors[field.name] ? `${field.name}-error` : undefined
-                }
-                className={textareaClass}
-              />
-              {errors[field.name] && (
-                <p
-                  id={`${field.name}-error`}
-                  role="alert"
-                  className="text-sm text-red-600"
-                >
-                  {errors[field.name]}
-                </p>
-              )}
-            </div>
-          ))}
-        {offerItemId ? (
-          <div>
-            <label htmlFor="message" className="mb-2 block text-sm font-bold">
-              出品者へのメッセージ
-            </label>
-            <textarea
-              id="message"
-              name="message"
-              required
-              maxLength={2000}
-              rows={4}
-              className={textareaClass}
-              aria-invalid={!!errors.message}
-              aria-describedby={errors.message ? "message-error" : undefined}
+    <form onSubmit={submit} noValidate>
+      <Card className="gap-0 py-0">
+        <CardContent className="p-4 sm:p-6">
+          <fieldset disabled={pending} className="min-w-0 space-y-6">
+            <legend className="mb-5 text-lg font-bold">
+              {offerItemId ? "差し出す物の情報" : "出品する物の情報"}
+            </legend>
+            <ItemImagePicker
+              files={images}
+              disabled={pending}
+              onChange={setImages}
+              onBusyChange={setPreparing}
             />
-            {errors.message && (
-              <p
-                id="message-error"
-                role="alert"
-                className="text-sm text-red-600"
-              >
-                {errors.message}
+            {errors.imageKeys ? (
+              <p role="alert" className="text-sm font-medium text-destructive">
+                {errors.imageKeys}
               </p>
+            ) : null}
+            <FormField
+              name="title"
+              label={offerItemId ? "差し出す物のタイトル" : "タイトル"}
+              maxLength={100}
+              required
+              error={errors.title}
+            />
+            <div className="grid gap-6 sm:grid-cols-2">
+              <FormField
+                name="category"
+                label="カテゴリ"
+                placeholder="教科書、機材、日用品など"
+                maxLength={50}
+                required
+                error={errors.category}
+              />
+              <FormSelect
+                name="condition"
+                label="商品の状態"
+                required
+                defaultValue=""
+                error={errors.condition}
+              >
+                <option value="" disabled>
+                  選んでください
+                </option>
+                {ITEM_CONDITIONS.map((condition) => (
+                  <option key={condition} value={condition}>
+                    {condition}
+                  </option>
+                ))}
+              </FormSelect>
+            </div>
+            {longFields
+              .filter((field) => !offerItemId || field.name === "description")
+              .map((field) => (
+                <FormTextarea
+                  key={field.name}
+                  name={field.name}
+                  label={field.label}
+                  maxLength={field.max}
+                  required={field.required}
+                  error={errors[field.name]}
+                />
+              ))}
+            {offerItemId ? (
+              <FormTextarea
+                name="message"
+                label="出品者へのメッセージ"
+                required
+                maxLength={2000}
+                error={errors.message}
+              />
+            ) : (
+              <FormField
+                name="wantedCategory"
+                label="欲しい物のカテゴリ（任意）"
+                maxLength={50}
+                error={errors.wantedCategory}
+              />
             )}
-          </div>
-        ) : (
-          <FormField
-            name="wantedCategory"
-            label="欲しい物のカテゴリ（任意）"
-            maxLength={50}
-            error={errors.wantedCategory}
-          />
-        )}
-        <p className="rounded-xl bg-[var(--soft)] p-3 text-xs leading-[1.7]">
-          現金・金券・危険物・お酒・タバコ・偽物などは
-          {offerItemId ? "交換に出せません" : "出品できません"}。
-          {/* 入力中の内容を失わないよう別タブで開く */}
-          <Link
-            href="/guidelines"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-bold text-[var(--accent)] underline"
-          >
-            取引禁止物ガイドライン
-            <span className="sr-only">（新しいタブで開きます）</span>
-          </Link>
-          を確認してください。
-        </p>
-        <button
-          type="submit"
-          disabled={preparing || pending}
-          className="ui-button w-full"
-        >
-          {preparing
-            ? "画像を圧縮しています…"
-            : pending
-              ? "画像と入力内容を送信しています…"
-              : offerItemId
-                ? "交換の要望を送信する"
-                : "出品を公開する"}
-        </button>
-      </fieldset>
-      {error && (
-        <p role="alert" className="text-sm text-red-600">
-          {error}
-        </p>
-      )}
-      <div className="text-center">
-        <Link
-          href={offerItemId ? `/items/${offerItemId}` : "/items"}
-          className="ui-back"
-        >
-          {offerItemId ? "出品詳細に戻る" : "出品一覧に戻る"}
-        </Link>
-      </div>
+            <Alert className="border-accent-foreground/20 bg-accent">
+              <Info aria-hidden="true" />
+              <AlertDescription className="text-foreground">
+                現金・金券・危険物・お酒・タバコ・偽物などは
+                {offerItemId ? "交換に出せません" : "出品できません"}。
+                {/* 入力中の内容を失わないよう別タブで開く */}
+                <Link
+                  href="/guidelines"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-accent-foreground underline underline-offset-4"
+                >
+                  取引禁止物ガイドライン
+                  <span className="sr-only">（新しいタブで開きます）</span>
+                </Link>
+                を確認してください。
+              </AlertDescription>
+            </Alert>
+            {error ? (
+              <Alert variant="destructive" className="border-destructive/30">
+                <CircleAlert aria-hidden="true" />
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            ) : null}
+            <Button
+              type="submit"
+              size="lg"
+              disabled={preparing || pending}
+              className="w-full"
+            >
+              {preparing
+                ? "画像を圧縮しています…"
+                : pending
+                  ? "画像と入力内容を送信しています…"
+                  : offerItemId
+                    ? "交換の要望を送信する"
+                    : "出品を公開する"}
+            </Button>
+          </fieldset>
+        </CardContent>
+      </Card>
     </form>
   );
 }

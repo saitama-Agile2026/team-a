@@ -1,10 +1,12 @@
 "use client";
 
+import { ExternalLink } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import type { ReceivedOffer } from "@/lib/received-offers";
 
 const statusLabels = {
@@ -32,17 +34,22 @@ export function ReceivedOffers({
     (offer) => offer.status === "pending" && !offer.trade,
   );
   return (
-    <section className="space-y-3" aria-labelledby="received-offers-heading">
-      <h2 id="received-offers-heading" className="font-bold">
-        届いた要望
-      </h2>
-      {itemStatus === "open" && hasPending ? (
-        <p className="text-sm text-[var(--muted)]">
-          1件を承諾すると、この出品は成立し、ほかの確認待ちの要望は見送りになります。
-        </p>
-      ) : null}
+    <section className="space-y-4" aria-labelledby="received-offers-heading">
+      <div className="space-y-1">
+        <h2 id="received-offers-heading" className="text-lg font-bold">
+          届いた要望
+          <span className="ml-2 text-sm font-normal text-muted-foreground">
+            {offers.length}件
+          </span>
+        </h2>
+        {itemStatus === "open" && hasPending ? (
+          <p className="text-sm text-muted-foreground">
+            1件を承諾すると、この出品は成立し、ほかの確認待ちの要望は見送りになります。
+          </p>
+        ) : null}
+      </div>
       {offers.length === 0 ? (
-        <p className="text-sm text-[var(--muted)]">
+        <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
           届いた要望はまだありません。
         </p>
       ) : (
@@ -105,53 +112,69 @@ function OfferCard({
   }
 
   return (
-    <li className="space-y-2 rounded-xl border border-[var(--line)] p-4 text-sm">
-      <p className="text-[var(--muted)]">
-        {offer.requesterNickname} ・{" "}
-        {offer.trade
-          ? tradeStatusLabels[offer.trade.status]
-          : statusLabels[offer.status]}
+    <li className="space-y-3 rounded-xl border p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-semibold">{offer.requesterNickname}</p>
+        <Badge
+          variant={
+            offer.status === "pending" && !offer.trade ? "default" : "secondary"
+          }
+        >
+          {offer.trade
+            ? tradeStatusLabels[offer.trade.status]
+            : statusLabels[offer.status]}
+        </Badge>
+      </div>
+      <div className="space-y-1">
+        <h3 className="font-bold break-words">{offer.title}</h3>
+        <p className="text-sm text-muted-foreground">
+          {offer.category} ・ {offer.condition}
+        </p>
+      </div>
+      <p className="text-sm break-words whitespace-pre-wrap">
+        {offer.description}
       </p>
-      <h3 className="font-bold break-words">{offer.title}</h3>
-      <p className="text-[var(--muted)]">
-        {offer.category} ・ {offer.condition}
-      </p>
-      <p className="whitespace-pre-wrap break-words">{offer.description}</p>
       {offer.message ? (
-        <p className="whitespace-pre-wrap break-words text-[var(--muted)]">
+        <p className="rounded-lg bg-muted p-3 text-sm break-words whitespace-pre-wrap">
           {offer.message}
         </p>
       ) : null}
-      {offer.images.map((image) => (
-        <Image
-          key={image.id}
-          src={image.url}
-          alt={offer.title}
-          width={440}
-          height={330}
-          unoptimized
-          className="h-auto w-full rounded-xl object-contain"
-        />
-      ))}
-      {offer.trade && (
-        <Link href={`/trades/${offer.trade.id}`} className="ui-back">
-          {offer.trade.status === "matched"
-            ? "進行中の取引を開く"
-            : "この取引の履歴を開く"}
-        </Link>
-      )}
+      {offer.images.length > 0 ? (
+        <ul className="grid grid-cols-3 gap-2">
+          {offer.images.map((image) => (
+            <li
+              key={image.id}
+              className="relative aspect-square overflow-hidden rounded-lg border bg-muted"
+            >
+              <Image
+                src={image.url}
+                alt={offer.title}
+                fill
+                sizes="(min-width: 768px) 200px, 33vw"
+                unoptimized
+                className="object-cover"
+              />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {offer.trade ? (
+        <Button asChild variant="outline">
+          <Link href={`/trades/${offer.trade.id}`}>
+            <ExternalLink aria-hidden="true" />
+            {offer.trade.status === "matched"
+              ? "進行中の取引を開く"
+              : "この取引の履歴を開く"}
+          </Link>
+        </Button>
+      ) : null}
       {canAccept ? (
-        <button
-          type="button"
-          onClick={accept}
-          disabled={pending}
-          className="rounded-xl bg-[var(--accent)] px-4 py-2 font-bold text-white disabled:opacity-50"
-        >
+        <Button type="button" onClick={accept} disabled={pending}>
           {pending ? "承諾しています…" : "この要望を承諾する"}
-        </button>
+        </Button>
       ) : null}
       {error ? (
-        <p className="text-red-600" role="alert">
+        <p className="text-sm font-medium text-destructive" role="alert">
           {error}
         </p>
       ) : null}

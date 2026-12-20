@@ -1,15 +1,16 @@
 "use client";
 
+import { CircleCheck, RefreshCw, SendHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { FormTextarea } from "@/components/form-textarea";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import {
   TRADE_MESSAGE_LIMIT,
   TRADE_REASON_LIMIT,
 } from "@/lib/validation/trade";
-
-const buttonClass = "ui-button";
-const inputClass =
-  "w-full rounded-xl border border-[var(--line)] bg-[var(--input)] p-3";
 
 function useTradeSubmit(path: string) {
   const router = useRouter();
@@ -80,59 +81,67 @@ export function TradeCheckForm({
 
   if (!canConfirm || confirmed) {
     return (
-      <output className="ui-panel block">
-        確認済みです。相手の確認を待っています。
-      </output>
+      <Card className="py-4">
+        <CardContent className="flex items-center gap-3 px-4 sm:px-6">
+          <CircleCheck
+            className="size-5 shrink-0 text-success"
+            aria-hidden="true"
+          />
+          <output className="block text-sm font-semibold">
+            確認済みです。相手の確認を待っています。
+          </output>
+        </CardContent>
+      </Card>
     );
   }
 
   return (
-    <section className="ui-panel space-y-3">
-      <h2 className="font-bold">現物確認</h2>
-      <button
-        type="button"
-        className={buttonClass}
-        disabled={pending}
-        onClick={() => void submit({ check: "ok" }, () => setConfirmed(true))}
-      >
-        OK
-      </button>
-      <form
-        className="space-y-2"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void submit({ check: "unsatisfied", reason }, () => setReason(""));
-        }}
-      >
-        <label htmlFor="cancel-reason" className="block text-sm font-bold">
-          不満がある場合の理由
-        </label>
-        <textarea
-          id="cancel-reason"
-          className={inputClass}
-          maxLength={TRADE_REASON_LIMIT}
-          readOnly={pending}
-          value={reason}
-          onChange={(event) => setReason(event.target.value)}
-          required
-        />
-        <p className="text-sm">
-          不満ありを送信すると、取引はキャンセルされます。
-        </p>
-        <button
-          type="submit"
-          className="ui-button-secondary"
+    <Card className="gap-5 py-5">
+      <CardContent className="space-y-5 px-4 sm:px-6">
+        <div className="space-y-1">
+          <h2 className="font-bold">現物確認</h2>
+          <p className="text-sm text-muted-foreground">
+            受け取った物を確認して、問題なければ OK を押してください。
+          </p>
+        </div>
+        <Button
+          type="button"
+          size="lg"
+          className="w-full sm:w-auto"
           disabled={pending}
+          onClick={() => void submit({ check: "ok" }, () => setConfirmed(true))}
         >
-          不満あり
-        </button>
-      </form>
-      {error && (
-        <p role="alert" className="text-sm text-red-700">
-          {error}
-        </p>
-      )}
-    </section>
+          問題なし（OK）
+        </Button>
+        <form
+          className="space-y-3 border-t pt-5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void submit({ check: "unsatisfied", reason }, () => setReason(""));
+          }}
+        >
+          <FormTextarea
+            name="cancel-reason"
+            id="cancel-reason"
+            label="不満がある場合の理由"
+            maxLength={TRADE_REASON_LIMIT}
+            readOnly={pending}
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            required
+            hint="不満ありを送信すると、取引はキャンセルされます。"
+          />
+          <Button type="submit" variant="outline" disabled={pending}>
+            不満ありで送信
+          </Button>
+        </form>
+        {error ? (
+          <p role="alert" className="text-sm font-medium text-destructive">
+            {error}
+          </p>
+        ) : null}
+      </CardContent>
+    </Card>
   );
 }
 
@@ -151,74 +160,90 @@ export function TradeChat({ tradeId, userId, active, messages }: ChatProps) {
   const [message, setMessage] = useState("");
 
   return (
-    <section aria-label="メッセージ" className="ui-panel space-y-4">
+    <section aria-label="メッセージ" className="space-y-4">
       <TradeAutoRefresh active={active} />
       <div className="flex justify-end">
-        <button
+        <Button
           type="button"
-          className="ui-back"
+          variant="ghost"
+          size="sm"
           onClick={() => router.refresh()}
         >
+          <RefreshCw aria-hidden="true" />
           メッセージを更新
-        </button>
+        </Button>
       </div>
-      {messages.length === 0 ? (
-        <p className="text-sm text-[var(--muted)]">
-          メッセージはまだありません。
-        </p>
-      ) : (
-        <ol className="flex flex-col gap-2">
-          {messages.map((entry) => (
-            <li
-              key={entry.id}
-              className={
-                entry.senderId === userId
-                  ? "max-w-[85%] self-end rounded-xl bg-[var(--soft)] p-3"
-                  : "max-w-[85%] self-start rounded-xl border border-[var(--line)] p-3"
-              }
-            >
-              <span className="text-xs font-bold">
-                {entry.senderId === userId ? "自分" : "相手"}
-              </span>
-              <p className="whitespace-pre-wrap break-words">{entry.body}</p>
-            </li>
-          ))}
-        </ol>
-      )}
+      <div className="min-h-64 rounded-2xl border bg-muted/40 p-3 sm:p-4">
+        {messages.length === 0 ? (
+          <p className="py-16 text-center text-sm text-muted-foreground">
+            メッセージはまだありません。
+          </p>
+        ) : (
+          <ol className="flex flex-col gap-3">
+            {messages.map((entry) => {
+              const mine = entry.senderId === userId;
+              return (
+                <li
+                  key={entry.id}
+                  className={cn(
+                    "max-w-[85%] rounded-2xl px-4 py-2.5",
+                    mine
+                      ? "self-end rounded-br-md bg-primary text-primary-foreground"
+                      : "self-start rounded-bl-md border bg-background",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "text-xs font-semibold",
+                      mine
+                        ? "text-primary-foreground/90"
+                        : "text-muted-foreground",
+                    )}
+                  >
+                    {mine ? "自分" : "相手"}
+                  </span>
+                  <p className="text-sm break-words whitespace-pre-wrap">
+                    {entry.body}
+                  </p>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </div>
       {active ? (
         <form
-          className="space-y-2"
+          className="space-y-3"
           onSubmit={(event) => {
             event.preventDefault();
             void submit({ body: message }, () => setMessage(""));
           }}
         >
-          <label htmlFor="trade-message" className="block text-sm font-bold">
-            メッセージ
-          </label>
-          <textarea
+          <FormTextarea
+            name="trade-message"
             id="trade-message"
-            className={inputClass}
+            label="メッセージ"
             maxLength={TRADE_MESSAGE_LIMIT}
             readOnly={pending}
             value={message}
             onChange={(event) => setMessage(event.target.value)}
             required
           />
-          <button type="submit" className={buttonClass} disabled={pending}>
+          <Button type="submit" disabled={pending}>
+            <SendHorizontal aria-hidden="true" />
             送信
-          </button>
+          </Button>
         </form>
       ) : (
-        <p className="text-sm text-[var(--muted)]">
+        <p className="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">
           取引が終了したため、メッセージは閲覧のみ可能です。
         </p>
       )}
-      {error && (
-        <p role="alert" className="text-sm text-red-700">
+      {error ? (
+        <p role="alert" className="text-sm font-medium text-destructive">
           {error}
         </p>
-      )}
+      ) : null}
     </section>
   );
 }

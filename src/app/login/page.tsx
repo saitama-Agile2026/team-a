@@ -1,31 +1,44 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { BrandHeader, KururiShell } from "@/components/kururi-shell";
+import { PageContainer } from "@/components/page-container";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+} from "@/components/ui/card";
 import { LoginForm } from "./login-form";
 
-export const metadata: Metadata = { title: "ログイン | くるり" };
+export const metadata: Metadata = { title: "ログイン" };
 
 export default function LoginPage() {
   return (
-    <KururiShell>
-      <div className="mx-auto w-full max-w-lg px-4 py-8 sm:px-7">
-        <BrandHeader hideNavigation />
-        <section className="ui-panel mt-7" aria-labelledby="login-title">
-          <h1 id="login-title" className="mb-6 text-center text-2xl font-black">
-            ログイン
-          </h1>
-          <Suspense fallback={<p>ログインフォームを読み込んでいます…</p>}>
+    <PageContainer size="sm" className="py-10 sm:py-14">
+      <Card className="gap-6 py-6">
+        <CardHeader className="text-center">
+          <h1 className="text-2xl font-bold">ログイン</h1>
+          <CardDescription>
+            学校のメールアドレスでログインします
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Suspense
+            fallback={<output>ログインフォームを読み込んでいます…</output>}
+          >
             <LoginForm />
           </Suspense>
-          <p className="mt-4 text-center text-sm">
-            アカウントをお持ちでない方は{" "}
-            <Link href="/register" className="ui-back">
-              新規登録
-            </Link>
-          </p>
-        </section>
-      </div>
-    </KururiShell>
+        </CardContent>
+      </Card>
+      <p className="mt-6 text-center text-sm text-muted-foreground">
+        アカウントをお持ちでない方は{" "}
+        <Link
+          href="/register"
+          className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4"
+        >
+          新規登録
+        </Link>
+      </p>
+    </PageContainer>
   );
 }

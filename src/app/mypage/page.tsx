@@ -1,23 +1,27 @@
+import { LogOut } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BrandHeader, KururiShell } from "@/components/kururi-shell";
+import { PageContainer } from "@/components/page-container";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth/authz";
 import { getProfileActivityCounts } from "@/lib/profile-activity";
 import { logoutAction } from "./actions";
 import { ProfileActivity } from "./activity";
 
-export const metadata: Metadata = {
-  title: "マイページ | くるり",
-};
+export const metadata: Metadata = { title: "マイページ" };
 
 export default function MyPage() {
   return (
-    <KururiShell>
+    <PageContainer size="md">
       {/* セッションはリクエスト時に読むため Suspense の内側に置く（Cache Components） */}
       <Suspense fallback={<ProfileSkeleton />}>
         <Profile />
       </Suspense>
-    </KururiShell>
+    </PageContainer>
   );
 }
 
@@ -27,66 +31,57 @@ async function Profile() {
   const counts = await getProfileActivityCounts(user.id);
 
   return (
-    <div className="mx-auto w-full max-w-3xl pb-6">
-      {/* Top Profile Banner */}
-      <section className="bg-[var(--soft)] px-7 pt-[23px] pb-5 sm:rounded-t-3xl">
-        <BrandHeader variant="soft" />
-
-        <h1 className="mt-6 mb-1.5 text-[23px] font-black tracking-[-0.04em] text-[var(--text)]">
-          マイページ
-        </h1>
-        <p className="text-[12px] text-[var(--muted)]">
-          あなたの交換活動をひと目でチェック
-        </p>
-
-        {/* Profile Row with Circular Avatar */}
-        <div className="mt-[22px] flex items-center gap-3">
-          {/* SIW くるり専用 完全円形アバター */}
-          <div className="kururi-avatar" aria-hidden="true">
-            🌷
+    <div className="space-y-6">
+      <h1 className="sr-only">マイページ</h1>
+      <Card className="py-5">
+        <CardContent className="flex items-center gap-4 px-4 sm:px-6">
+          <Avatar className="size-16 text-2xl" aria-hidden="true">
+            <AvatarFallback className="bg-accent font-bold text-accent-foreground">
+              {Array.from(user.nickname)[0]}
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0 flex-1 space-y-1">
+            <p className="truncate text-lg font-bold">{user.nickname} さん</p>
+            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+              <span>SIWメンバー ・ 学内限定公開</span>
+              {user.role === "admin" ? <Badge>管理者</Badge> : null}
+            </div>
           </div>
-          <div className="min-w-0">
-            <strong className="block truncate text-[16px] font-bold text-[var(--text)]">
-              {user.nickname} さん
-            </strong>
-            <span className="block text-[11px] text-[var(--muted)]">
-              SIWメンバー ・ 学内限定公開
-            </span>
-          </div>
-          <form action={logoutAction} className="ml-auto shrink-0">
-            <button
-              type="submit"
-              className="cursor-pointer whitespace-nowrap rounded-[12px] border border-[var(--line)] bg-[var(--input)] px-3 py-[9px] text-[11px] font-bold text-[var(--text)] transition-colors hover:bg-[var(--bg)]"
-            >
-              ログアウト
-            </button>
+          <form action={logoutAction} className="shrink-0">
+            <Button type="submit" variant="outline">
+              <LogOut aria-hidden="true" />
+              <span className="hidden sm:inline">ログアウト</span>
+              <span className="sr-only sm:hidden">ログアウト</span>
+            </Button>
           </form>
-        </div>
+        </CardContent>
+      </Card>
+
+      <section aria-labelledby="activity-heading" className="space-y-3">
+        <h2 id="activity-heading" className="text-lg font-bold">
+          交換の活動
+        </h2>
+        <ProfileActivity counts={counts} />
       </section>
 
-      <ProfileActivity counts={counts} />
-
-      {/* Account Info Details */}
-      <section
-        aria-labelledby="account-info-heading"
-        className="mx-7 mt-5 rounded-[16px] border border-[var(--line)] bg-[var(--input)] p-4"
-      >
-        <h2
-          id="account-info-heading"
-          className="mb-3 text-[13px] font-bold text-[var(--text)]"
-        >
+      <section aria-labelledby="account-info-heading" className="space-y-3">
+        <h2 id="account-info-heading" className="text-lg font-bold">
           アカウント情報
         </h2>
-        <dl className="grid grid-cols-[6.5rem_1fr] gap-y-2.5 text-[12px]">
-          <dt className="text-[var(--muted)]">ニックネーム</dt>
-          <dd className="font-semibold text-[var(--text)]">{user.nickname}</dd>
-          <dt className="text-[var(--muted)]">メールアドレス</dt>
-          <dd className="min-w-0 break-all font-semibold text-[var(--text)]">
-            {user.email}
-            <span className="mt-0.5 block text-[10px] font-normal text-[var(--muted)]">
-              他のユーザーには表示されません
-            </span>
-          </dd>
+        <dl className="divide-y rounded-xl border text-sm">
+          <div className="grid gap-1 p-4 sm:grid-cols-[10rem_1fr]">
+            <dt className="text-muted-foreground">ニックネーム</dt>
+            <dd className="font-semibold break-words">{user.nickname}</dd>
+          </div>
+          <div className="grid gap-1 p-4 sm:grid-cols-[10rem_1fr]">
+            <dt className="text-muted-foreground">メールアドレス</dt>
+            <dd className="min-w-0 font-semibold break-all">
+              {user.email}
+              <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
+                他のユーザーには表示されません
+              </span>
+            </dd>
+          </div>
         </dl>
       </section>
     </div>
@@ -95,28 +90,18 @@ async function Profile() {
 
 function ProfileSkeleton() {
   return (
-    <section
+    <output
       aria-busy="true"
       aria-label="読み込み中"
-      className="mx-auto w-full max-w-3xl pb-6"
+      className="block space-y-6"
     >
-      <div className="bg-[var(--soft)] px-7 pt-[23px] pb-5 sm:rounded-t-3xl">
-        <BrandHeader variant="soft" />
-        <div className="mt-6 h-7 w-28 animate-pulse rounded-lg bg-[var(--line)]" />
-        <div className="mt-2 h-4 w-48 animate-pulse rounded-lg bg-[var(--line)]" />
-        <div className="mt-[22px] flex items-center gap-3">
-          <div className="kururi-avatar animate-pulse opacity-60" />
-          <div className="flex-1 space-y-2">
-            <div className="h-4 w-28 animate-pulse rounded bg-[var(--line)]" />
-            <div className="h-3 w-36 animate-pulse rounded bg-[var(--line)]" />
-          </div>
-        </div>
+      <Skeleton className="h-28 w-full rounded-xl" />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Skeleton className="h-16 w-full rounded-xl" />
+        <Skeleton className="h-16 w-full rounded-xl" />
+        <Skeleton className="h-16 w-full rounded-xl" />
+        <Skeleton className="h-16 w-full rounded-xl" />
       </div>
-      <div className="mx-7 my-[18px] h-[72px] animate-pulse rounded-[16px] bg-[var(--soft)]/60" />
-      <div className="grid grid-cols-2 gap-3 px-7 sm:gap-5">
-        <div className="h-[156px] animate-pulse rounded-[15px] bg-[var(--soft)]/60" />
-        <div className="h-[156px] animate-pulse rounded-[15px] bg-[var(--soft)]/60" />
-      </div>
-    </section>
+    </output>
   );
 }

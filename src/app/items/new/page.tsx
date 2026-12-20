@@ -1,23 +1,25 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BrandHeader, KururiShell } from "@/components/kururi-shell";
+import { PageContainer, PageHeading } from "@/components/page-container";
 import { requireUser } from "@/lib/auth/authz";
 import { ItemForm } from "./item-form";
 
+export const metadata: Metadata = { title: "出品する" };
+
 export default function NewItemPage() {
   return (
-    <KururiShell>
-      <div className="p-7">
-        <BrandHeader />
-        <h1 className="mx-auto my-6 w-full max-w-3xl text-2xl font-bold">
-          出品する
-        </h1>
-        <Suspense fallback={<output>読み込んでいます…</output>}>
-          <NewItem />
-        </Suspense>
-      </div>
-    </KururiShell>
+    <PageContainer size="md">
+      <PageHeading
+        title="出品する"
+        description="写真と説明を入れて、交換したい物を公開します。"
+      />
+      <Suspense fallback={<output>読み込んでいます…</output>}>
+        <NewItem />
+      </Suspense>
+    </PageContainer>
   );
 }
+
 async function NewItem() {
   await requireUser();
   return <ItemForm />;
