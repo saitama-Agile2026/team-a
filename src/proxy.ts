@@ -12,6 +12,12 @@ const { auth } = NextAuth(authConfig);
 
 export const proxy = auth((req) => {
   const { pathname, search } = req.nextUrl;
+
+  // ログイン済みでトップページを開いたら、紹介ページではなく出品一覧へ
+  if (pathname === "/" && req.auth?.user) {
+    return NextResponse.redirect(new URL("/items", req.nextUrl.origin));
+  }
+
   const access = getRouteAccess(pathname);
   if (access === "public") return NextResponse.next();
 

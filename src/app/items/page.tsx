@@ -1,35 +1,37 @@
-import Image from "next/image";
+import { PackageSearch, SlidersHorizontal } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
-import { BrandHeader, KururiShell } from "@/components/kururi-shell";
+import { type ReactNode, Suspense } from "react";
+import { FormField } from "@/components/form-field";
+import { FormSelect } from "@/components/form-select";
+import { ItemCard, ItemGridSkeleton } from "@/components/item-card";
+import { PageContainer, PageHeading } from "@/components/page-container";
+import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth/authz";
 import { itemSearchHref, itemSearchSchema } from "@/lib/item-search";
 import { ITEMS_PAGE_SIZE, listItems } from "@/lib/items";
 import { ITEM_CONDITIONS } from "@/lib/validation/items";
 
+export const metadata: Metadata = { title: "出品一覧" };
+
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-const fieldClass =
-  "min-h-11 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-base";
-
 export default function ItemsPage(props: Props) {
   return (
-    <KururiShell>
-      <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:p-7">
-        <BrandHeader />
-        <div className="my-6 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-black sm:text-3xl">出品一覧</h1>
-          <Link href="/items/new" className="ui-button">
-            出品する
-          </Link>
-        </div>
-        <Suspense fallback={<output>出品を読み込んでいます…</output>}>
-          <ItemList {...props} />
-        </Suspense>
-      </div>
-    </KururiShell>
+    <PageContainer>
+      <Suspense
+        fallback={
+          <>
+            <PageHeading title="出品一覧" />
+            <ItemGridSkeleton />
+          </>
+        }
+      >
+        <ItemList {...props} />
+      </Suspense>
+    </PageContainer>
   );
 }
 
@@ -38,199 +40,174 @@ async function ItemList({ searchParams }: Props) {
   const parsed = itemSearchSchema.safeParse(await searchParams);
   if (!parsed.success) {
     return (
-      <div className="ui-panel text-center">
-        <p>検索条件が正しくありません。</p>
-        <Link href="/items" className="ui-back">
-          条件をクリア
-        </Link>
-      </div>
+      <>
+        <PageHeading title="出品一覧" />
+        <EmptyState
+          title="検索条件が正しくありません"
+          action={
+            <Button asChild variant="outline">
+              <Link href="/items">条件をクリア</Link>
+            </Button>
+          }
+        />
+      </>
     );
   }
 
   const search = parsed.data;
   const { page } = search;
   const rows = await listItems(page, search);
-  const filtered = Boolean(
-    search.q || search.category || search.condition || search.wanted,
+  const hasDetailFilter = Boolean(
+    search.category || search.condition || search.wanted,
   );
+  const filtered = Boolean(search.q || hasDetailFilter);
   const hasNext = rows.length > ITEMS_PAGE_SIZE;
+
   return (
     <>
-      <form
+      <PageHeading
+        title={search.q ? `「${search.q}」の検索結果` : "出品一覧"}
+        description={
+          search.q ? undefined : "学内のみんなが出品している物を探せます"
+        }
+        action={
+          filtered ? (
+            <Button asChild variant="ghost">
+              <Link href="/items">条件をクリア</Link>
+            </Button>
+          ) : undefined
+        }
+      />
+
+      <details
         key={itemSearchHref(search, 1)}
-        action="/items"
-        method="get"
-        className="ui-panel mb-6 space-y-3"
-        aria-label="出品の検索"
+        open={hasDetailFilter}
+        className="group/filter mb-6 rounded-xl border bg-card"
       >
-        <label htmlFor="search-q" className="block text-sm font-bold">
-          キーワード
-        </label>
-        <div className="flex gap-2">
-          <input
-            id="search-q"
-            name="q"
-            defaultValue={search.q}
-            maxLength={100}
-            placeholder="タイトル・説明から検索"
-            className={fieldClass}
-          />
-          <button type="submit" className="ui-button shrink-0">
-            検索
-          </button>
-        </div>
-        <details
-          open={Boolean(search.category || search.condition || search.wanted)}
-          className="border-t border-[var(--line)] pt-2"
+        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-xl px-4 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+          <SlidersHorizontal className="size-4" aria-hidden="true" />
+          絞り込み
+          {hasDetailFilter ? (
+            <span className="rounded-full bg-accent px-2 py-0.5 text-xs text-accent-foreground">
+              条件あり
+            </span>
+          ) : null}
+        </summary>
+        <form
+          action="/items"
+          method="get"
+          aria-label="出品の絞り込み"
+          className="space-y-4 border-t p-4"
         >
-          <summary className="cursor-pointer rounded-lg px-1 py-2 text-sm font-bold text-[var(--accent)]">
-            カテゴリ・状態・欲しい物で絞り込む
-          </summary>
-          <div className="mt-2 grid gap-3 sm:grid-cols-3">
-            <div>
-              <label
-                htmlFor="search-category"
-                className="mb-1 block text-sm font-bold"
-              >
-                カテゴリ
-              </label>
-              <input
-                id="search-category"
-                name="category"
-                defaultValue={search.category}
-                maxLength={50}
-                placeholder="カテゴリ名（完全一致）"
-                className={fieldClass}
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="search-condition"
-                className="mb-1 block text-sm font-bold"
-              >
-                商品の状態
-              </label>
-              <select
-                id="search-condition"
-                name="condition"
-                defaultValue={search.condition}
-                className={fieldClass}
-              >
-                <option value="">すべて</option>
-                {ITEM_CONDITIONS.map((condition) => (
-                  <option key={condition}>{condition}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label
-                htmlFor="search-wanted"
-                className="mb-1 block text-sm font-bold"
-              >
-                交換で欲しい物
-              </label>
-              <input
-                id="search-wanted"
-                name="wanted"
-                defaultValue={search.wanted}
-                maxLength={100}
-                className={fieldClass}
-              />
-            </div>
+          {search.q ? <input type="hidden" name="q" value={search.q} /> : null}
+          <div className="grid gap-4 sm:grid-cols-3">
+            <FormField
+              label="カテゴリ"
+              name="category"
+              defaultValue={search.category}
+              maxLength={50}
+              placeholder="カテゴリ名（完全一致）"
+            />
+            <FormSelect
+              label="商品の状態"
+              name="condition"
+              defaultValue={search.condition}
+            >
+              <option value="">すべて</option>
+              {ITEM_CONDITIONS.map((condition) => (
+                <option key={condition}>{condition}</option>
+              ))}
+            </FormSelect>
+            <FormField
+              label="交換で欲しい物"
+              name="wanted"
+              defaultValue={search.wanted}
+              maxLength={100}
+              placeholder="例：電卓"
+            />
           </div>
-        </details>
-        {filtered && (
-          <Link href="/items" className="ui-back">
-            条件をクリア
-          </Link>
-        )}
-      </form>
+          <Button type="submit">この条件で絞り込む</Button>
+        </form>
+      </details>
 
       {rows.length === 0 ? (
-        <div className="ui-panel text-center">
-          <p className="font-bold">
-            {filtered
-              ? "検索条件に合う出品はありません"
-              : "表示できる出品はありません"}
-          </p>
-          {filtered && (
-            <Link href="/items" className="ui-back">
-              すべての出品を見る
-            </Link>
-          )}
-        </div>
+        <EmptyState
+          title={
+            filtered ? "条件に合う出品はありません" : "まだ出品がありません"
+          }
+          description={
+            filtered
+              ? "キーワードや絞り込み条件を変えてみてください。"
+              : "最初の出品者になってみませんか？"
+          }
+          action={
+            filtered ? (
+              <Button asChild variant="outline">
+                <Link href="/items">すべての出品を見る</Link>
+              </Button>
+            ) : (
+              <Button asChild>
+                <Link href="/items/new">出品する</Link>
+              </Button>
+            )
+          }
+        />
       ) : (
-        <ul className="flex flex-wrap justify-center gap-4">
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4">
           {rows.slice(0, ITEMS_PAGE_SIZE).map((item) => (
-            <li
-              key={item.id}
-              className="w-full min-w-0 min-[390px]:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)]"
-            >
-              <Link
-                href={`/items/${item.id}`}
-                className="block h-full overflow-hidden rounded-2xl border border-[var(--line)] bg-white transition-colors hover:border-[var(--accent)]"
-              >
-                {item.imageUrl ? (
-                  <Image
-                    src={item.imageUrl}
-                    alt=""
-                    width={320}
-                    height={200}
-                    unoptimized
-                    className="aspect-[8/5] w-full object-cover"
-                  />
-                ) : (
-                  <div className="grid aspect-[8/5] place-items-center bg-[var(--soft)] px-2 text-xs text-[var(--muted)]">
-                    写真なし
-                  </div>
-                )}
-                <div className="space-y-2 p-3 sm:p-4">
-                  <p className="break-words text-xs font-medium text-[var(--muted)]">
-                    {item.category} ・ {item.condition}
-                  </p>
-                  <h2 className="break-words font-bold">{item.title}</h2>
-                  <p className="break-words text-sm text-[var(--muted)]">
-                    {item.nickname}
-                  </p>
-                  {item.wantedText && (
-                    <p className="line-clamp-2 break-words text-sm">
-                      希望：{item.wantedText}
-                    </p>
-                  )}
-                </div>
-              </Link>
+            <li key={item.id} className="min-w-0">
+              <ItemCard item={item} />
             </li>
           ))}
         </ul>
       )}
-      {(page > 1 || hasNext) && (
+
+      {page > 1 || hasNext ? (
         <nav
           aria-label="一覧のページ"
-          className="mt-6 flex items-center justify-between gap-2 text-sm"
+          className="mt-8 flex items-center justify-between gap-2 text-sm"
         >
-          <div>
-            {page > 1 && (
-              <Link
-                href={itemSearchHref(search, page - 1)}
-                className="ui-button-secondary"
-              >
-                前へ
-              </Link>
-            )}
+          <div className="min-w-24">
+            {page > 1 ? (
+              <Button asChild variant="outline">
+                <Link href={itemSearchHref(search, page - 1)}>前へ</Link>
+              </Button>
+            ) : null}
           </div>
-          <span>{page}ページ</span>
-          <div>
-            {hasNext && (
-              <Link
-                href={itemSearchHref(search, page + 1)}
-                className="ui-button-secondary"
-              >
-                次へ
-              </Link>
-            )}
+          <span className="text-muted-foreground">{page}ページ</span>
+          <div className="min-w-24 text-right">
+            {hasNext ? (
+              <Button asChild variant="outline">
+                <Link href={itemSearchHref(search, page + 1)}>次へ</Link>
+              </Button>
+            ) : null}
           </div>
         </nav>
-      )}
+      ) : null}
     </>
+  );
+}
+
+function EmptyState({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description?: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed px-6 py-14 text-center">
+      <PackageSearch
+        className="size-10 text-muted-foreground"
+        aria-hidden="true"
+      />
+      <p className="font-bold">{title}</p>
+      {description ? (
+        <p className="text-sm text-muted-foreground">{description}</p>
+      ) : null}
+      {action}
+    </div>
   );
 }

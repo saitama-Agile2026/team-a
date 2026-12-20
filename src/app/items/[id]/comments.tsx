@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
+import { FormTextarea } from "@/components/form-textarea";
+import { Button } from "@/components/ui/button";
 import { COMMENT_MAX_LENGTH } from "@/lib/validation/comment";
 
 type PublicComment = {
@@ -19,26 +21,30 @@ export function ItemComments({
   comments: PublicComment[];
 }) {
   return (
-    <section className="space-y-3" aria-labelledby="comments-heading">
-      <h2 id="comments-heading" className="font-bold">
-        コメント
-      </h2>
-      <p className="text-sm text-[var(--muted)]">
-        成立するまでの質問は、ここに公開されます。
-      </p>
+    <section className="space-y-4" aria-labelledby="comments-heading">
+      <div className="space-y-1">
+        <h2 id="comments-heading" className="text-lg font-bold">
+          コメント
+          <span className="ml-2 text-sm font-normal text-muted-foreground">
+            {comments.length}件
+          </span>
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          成立するまでの質問は、ここに公開されます。
+        </p>
+      </div>
       {comments.length === 0 ? (
-        <p className="text-sm text-[var(--muted)]">
+        <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
           まだコメントはありません。
         </p>
       ) : (
         <ul className="space-y-3">
           {comments.map((comment) => (
-            <li
-              key={comment.id}
-              className="space-y-1 rounded-xl border border-[var(--line)] p-4 text-sm"
-            >
-              <p className="text-[var(--muted)]">{comment.authorNickname}</p>
-              <p className="whitespace-pre-wrap break-words">{comment.body}</p>
+            <li key={comment.id} className="space-y-1 rounded-xl border p-4">
+              <p className="text-sm font-semibold">{comment.authorNickname}</p>
+              <p className="text-sm break-words whitespace-pre-wrap">
+                {comment.body}
+              </p>
             </li>
           ))}
         </ul>
@@ -85,34 +91,20 @@ function CommentForm({ itemId }: { itemId: number }) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-2" noValidate>
-      <label htmlFor="comment-body" className="block text-sm font-bold">
-        コメントを書く
-      </label>
-      <textarea
-        id="comment-body"
+    <form onSubmit={submit} className="space-y-3" noValidate>
+      <FormTextarea
         name="body"
+        label="コメントを書く"
         value={body}
         onChange={(event) => setBody(event.target.value)}
         maxLength={COMMENT_MAX_LENGTH}
-        rows={4}
         required
         placeholder="受け渡し前の質問を書く"
-        aria-invalid={error ? true : undefined}
-        className="w-full rounded-xl border border-[var(--line)] bg-white p-3 text-sm"
+        error={error || undefined}
       />
-      {error ? (
-        <p className="text-sm text-red-600" role="alert">
-          {error}
-        </p>
-      ) : null}
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
-      >
+      <Button type="submit" disabled={pending}>
         {pending ? "投稿しています…" : "コメントする"}
-      </button>
+      </Button>
     </form>
   );
 }

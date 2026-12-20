@@ -1,7 +1,12 @@
+import { ChevronRight } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BrandHeader, KururiShell } from "@/components/kururi-shell";
+import { BackLink, PageContainer } from "@/components/page-container";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth/authz";
 import {
   activityTitles,
@@ -20,21 +25,26 @@ const statusLabels: Record<string, string> = {
   cancelled: "キャンセル",
 };
 
+export const metadata: Metadata = { title: "交換の活動" };
+
 type Props = PageProps<"/mypage/activity/[section]">;
 
 export default function ActivityPage(props: Props) {
   return (
-    <KururiShell>
-      <div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-6 sm:px-7">
-        <BrandHeader />
-        <Link href="/mypage" className="ui-back">
-          マイページに戻る
-        </Link>
-        <Suspense fallback={<p>読み込んでいます…</p>}>
-          <ActivityList {...props} />
-        </Suspense>
-      </div>
-    </KururiShell>
+    <PageContainer size="md">
+      <BackLink href="/mypage">マイページ</BackLink>
+      <Suspense
+        fallback={
+          <output aria-label="読み込んでいます" className="block space-y-3">
+            <Skeleton className="h-9 w-1/2" />
+            <Skeleton className="h-16 w-full rounded-xl" />
+            <Skeleton className="h-16 w-full rounded-xl" />
+          </output>
+        }
+      >
+        <ActivityList {...props} />
+      </Suspense>
+    </PageContainer>
   );
 }
 
@@ -54,51 +64,57 @@ async function ActivityList({ params, searchParams }: Props) {
   const base = `/mypage/activity/${section}`;
 
   return (
-    <>
-      <h1 className="text-2xl font-bold">{activityTitles[section]}</h1>
+    <div className="space-y-5">
+      <h1 className="text-2xl font-bold sm:text-3xl">
+        {activityTitles[section]}
+      </h1>
       {rows.length ? (
-        <ul className="divide-y divide-[var(--line)] rounded-xl border border-[var(--line)] bg-[var(--input)] px-4">
+        <ul className="divide-y rounded-xl border bg-card">
           {rows.map((row) => (
-            <li
-              key={row.id}
-              className="flex items-baseline justify-between gap-3 py-3 text-base"
-            >
-              <Link className="min-w-0 break-words underline" href={row.href}>
-                {row.title}
+            <li key={row.id}>
+              <Link
+                className="flex min-h-14 items-center gap-3 px-4 py-3 outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
+                href={row.href}
+              >
+                <span className="min-w-0 flex-1 font-semibold break-words">
+                  {row.title}
+                </span>
+                <Badge variant="secondary">{statusLabels[row.status]}</Badge>
+                <ChevronRight
+                  className="size-4 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
               </Link>
-              <span className="shrink-0 rounded-full bg-[var(--soft)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]">
-                {statusLabels[row.status]}
-              </span>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-[var(--muted)]">
+        <p className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
           該当する項目はありません。
         </p>
       )}
-      {(page > 1 || hasNext) && (
+      {page > 1 || hasNext ? (
         <nav
           aria-label="ページ移動"
-          className="flex justify-between gap-3 text-sm"
+          className="flex items-center justify-between gap-3 text-sm"
         >
-          {page > 1 ? (
-            <Link href={`${base}?page=${page - 1}`} className="underline">
-              前へ
-            </Link>
-          ) : (
-            <span />
-          )}
-          <span>{page}ページ</span>
-          {hasNext ? (
-            <Link href={`${base}?page=${page + 1}`} className="underline">
-              次へ
-            </Link>
-          ) : (
-            <span />
-          )}
+          <div className="min-w-24">
+            {page > 1 ? (
+              <Button asChild variant="outline">
+                <Link href={`${base}?page=${page - 1}`}>前へ</Link>
+              </Button>
+            ) : null}
+          </div>
+          <span className="text-muted-foreground">{page}ページ</span>
+          <div className="min-w-24 text-right">
+            {hasNext ? (
+              <Button asChild variant="outline">
+                <Link href={`${base}?page=${page + 1}`}>次へ</Link>
+              </Button>
+            ) : null}
+          </div>
         </nav>
-      )}
-    </>
+      ) : null}
+    </div>
   );
 }

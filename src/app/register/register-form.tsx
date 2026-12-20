@@ -1,8 +1,11 @@
 "use client";
 
+import { CircleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { FormField } from "@/components/form-field";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { isAllowedEmail } from "@/lib/email-check";
 import {
   type FieldErrors,
@@ -80,15 +83,13 @@ export function RegisterForm({ allowedDomain }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-2.5">
-      {formError && (
-        <p
-          className="rounded-[12px] border border-red-300 bg-red-50 px-3.5 py-2.5 text-[12px] text-red-700"
-          role="alert"
-        >
-          {formError}
-        </p>
-      )}
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+      {formError ? (
+        <Alert variant="destructive" className="border-destructive/30">
+          <CircleAlert aria-hidden="true" />
+          <AlertDescription>{formError}</AlertDescription>
+        </Alert>
+      ) : null}
       <FormField
         label="ニックネーム"
         name="nickname"
@@ -98,7 +99,6 @@ export function RegisterForm({ allowedDomain }: Props) {
         maxLength={NICKNAME_MAX_LENGTH}
         hint="他のユーザーに表示される名前です（メールアドレスは表示されません）"
         error={fieldErrors.nickname}
-        compact
         required
       />
       <FormField
@@ -114,7 +114,6 @@ export function RegisterForm({ allowedDomain }: Props) {
         }}
         onBlur={() => setEmailTouched(true)}
         error={emailFormatError ?? fieldErrors.email}
-        compact
         required
       />
       <FormField
@@ -125,16 +124,11 @@ export function RegisterForm({ allowedDomain }: Props) {
         autoComplete="new-password"
         hint={REGISTER_PASSWORD_HINT}
         error={fieldErrors.password}
-        compact
         required
       />
-      <button
-        type="submit"
-        disabled={submitting}
-        className="mt-2.5 w-full cursor-pointer rounded-[13px] bg-[var(--accent)] py-[14px] text-center text-[14px] font-extrabold text-[var(--button-text)] transition-colors hover:bg-[var(--accent-hover)] active:scale-[0.99] disabled:opacity-50"
-      >
-        {submitting ? "登録中..." : "SIWアカウントを登録する"}
-      </button>
+      <Button type="submit" size="lg" disabled={submitting} className="w-full">
+        {submitting ? "登録中…" : "アカウントを登録する"}
+      </Button>
     </form>
   );
 }

@@ -1,38 +1,51 @@
-import Image from "next/image";
+import { ArrowLeftRight } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BrandHeader, KururiShell } from "@/components/kururi-shell";
+import { ITEM_STATUS_LABELS } from "@/components/item-card";
+import { BackLink, PageContainer } from "@/components/page-container";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth/authz";
 import { listItemComments } from "@/lib/comments";
 import { getItem, getItemImages } from "@/lib/items";
 import { listReceivedOffers } from "@/lib/received-offers";
 import { offerUnavailableReason } from "@/lib/validation/offers";
 import { ItemComments } from "./comments";
+import { ItemGallery } from "./item-gallery";
 import { ReceivedOffers } from "./received-offers";
 
+export const metadata: Metadata = { title: "出品の詳細" };
+
 type Props = { params: Promise<{ id: string }> };
-const statusLabels = {
-  open: "公開中",
-  matched: "交換成立",
-  completed: "交換完了",
-  closed: "公開終了",
-};
 
 export default function ItemPage(props: Props) {
   return (
-    <KururiShell>
-      <div className="p-7">
-        <BrandHeader />
-        <Suspense
-          fallback={
-            <output className="block py-6">出品を読み込んでいます…</output>
-          }
-        >
-          <ItemDetail {...props} />
-        </Suspense>
+    <PageContainer className="pb-28 lg:pb-8">
+      <BackLink href="/items">出品一覧</BackLink>
+      <Suspense fallback={<DetailSkeleton />}>
+        <ItemDetail {...props} />
+      </Suspense>
+    </PageContainer>
+  );
+}
+
+function DetailSkeleton() {
+  return (
+    <output
+      aria-label="出品を読み込んでいます"
+      className="grid gap-6 lg:grid-cols-2 lg:gap-10"
+    >
+      <Skeleton className="aspect-square w-full rounded-2xl" />
+      <div className="space-y-4">
+        <Skeleton className="h-6 w-24" />
+        <Skeleton className="h-9 w-4/5" />
+        <Skeleton className="h-4 w-1/2" />
+        <Skeleton className="h-12 w-full" />
       </div>
-    </KururiShell>
+    </output>
   );
 }
 
@@ -53,55 +66,76 @@ async function ItemDetail({ params }: Props) {
     isOwner ? listReceivedOffers(id, user.id) : Promise.resolve(null),
     item.status === "open" ? listItemComments(id) : Promise.resolve(null),
   ]);
+  const canOffer = !offerUnavailableReason(item, user.id);
+  const details = [
+    ["欲しい物のカテゴリ", item.wantedCategory || "指定なし"],
+    ["交換で欲しい物", item.wantedText || "指定なし"],
+    ["受け渡し希望", item.pickupNote || "相談して決定"],
+  ] as const;
+
   return (
-    <article className="mx-auto w-full max-w-3xl space-y-5 pt-4">
-      <Link href="/items" className="ui-back">
-        ← 出品一覧
-      </Link>
-      <p className="w-fit rounded-full bg-[var(--soft)] px-3 py-1.5 text-sm font-bold text-[var(--accent)]">
-        {expired ? "公開終了" : statusLabels[item.status]}
-        {item.ownerId === user.id && "・あなたの出品"}
-      </p>
-      <h1 className="text-2xl font-bold break-words">{item.title}</h1>
-      {images.length > 0 && (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {images.map((image) => (
-            <Image
-              key={image.id}
-              src={image.url}
-              alt={item.title}
-              width={440}
-              height={330}
-              unoptimized
-              className="aspect-[4/3] w-full rounded-xl border border-[var(--line)] bg-white object-contain only:col-span-full"
-            />
-          ))}
-        </div>
-      )}
-      <dl className="ui-panel grid gap-4 text-sm sm:grid-cols-2">
-        {[
-          ["出品者", item.nickname],
-          ["カテゴリ", item.category],
-          ["商品の状態", item.condition],
-          ["説明", item.description],
-          ["欲しい物のカテゴリ", item.wantedCategory || "指定なし"],
-          ["交換で欲しい物", item.wantedText || "指定なし"],
-          ["受け渡し希望", item.pickupNote || "相談して決定"],
-        ].map(([label, content]) => (
-          <div
-            key={label}
-            className={label === "説明" ? "sm:col-span-2" : undefined}
-          >
-            <dt className="mb-1 font-bold">{label}</dt>
-            <dd className="whitespace-pre-wrap break-words">{content}</dd>
+    <article className="space-y-10">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
+        <ItemGallery title={item.title} images={images} />
+
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge
+              variant={
+                item.status === "open" && !expired ? "default" : "secondary"
+              }
+            >
+              {expired ? "公開終了" : ITEM_STATUS_LABELS[item.status]}
+            </Badge>
+            {isOwner ? <Badge variant="outline">あなたの出品</Badge> : null}
           </div>
-        ))}
-      </dl>
-      {!offerUnavailableReason(item, user.id) && (
-        <Link href={`/items/${id}/offer`} className="ui-button w-full">
-          この出品に交換を申し込む
-        </Link>
-      )}
+          <h1 className="text-2xl leading-snug font-bold break-words sm:text-3xl">
+            {item.title}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {item.category} ・ {item.condition}
+          </p>
+          <p className="text-sm">
+            <span className="text-muted-foreground">出品者</span>{" "}
+            <span className="font-semibold">{item.nickname}</span>
+          </p>
+
+          <dl className="divide-y rounded-xl border">
+            {details.map(([label, content]) => (
+              <div
+                key={label}
+                className="grid gap-1 p-4 sm:grid-cols-[9rem_1fr]"
+              >
+                <dt className="text-sm font-semibold text-muted-foreground">
+                  {label}
+                </dt>
+                <dd className="text-sm break-words whitespace-pre-wrap">
+                  {content}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          {canOffer ? (
+            <Button asChild size="lg" className="hidden w-full lg:inline-flex">
+              <Link href={`/items/${id}/offer`}>
+                <ArrowLeftRight aria-hidden="true" />
+                この出品に交換を申し込む
+              </Link>
+            </Button>
+          ) : null}
+        </div>
+      </div>
+
+      <section aria-labelledby="description-heading" className="space-y-3">
+        <h2 id="description-heading" className="text-lg font-bold">
+          商品の説明
+        </h2>
+        <p className="rounded-xl border bg-card p-4 text-sm leading-relaxed break-words whitespace-pre-wrap">
+          {item.description}
+        </p>
+      </section>
+
       {isOwner && received?.ok ? (
         <ReceivedOffers
           itemId={id}
@@ -111,6 +145,17 @@ async function ItemDetail({ params }: Props) {
       ) : null}
       {item.status === "open" && commentList?.ok ? (
         <ItemComments itemId={id} comments={commentList.comments} />
+      ) : null}
+
+      {canOffer ? (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 p-3 backdrop-blur lg:hidden">
+          <Button asChild size="lg" className="w-full">
+            <Link href={`/items/${id}/offer`}>
+              <ArrowLeftRight aria-hidden="true" />
+              この出品に交換を申し込む
+            </Link>
+          </Button>
+        </div>
       ) : null}
     </article>
   );

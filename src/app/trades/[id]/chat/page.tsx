@@ -1,7 +1,12 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BrandHeader, KururiShell } from "@/components/kururi-shell";
+import {
+  BackLink,
+  PageContainer,
+  PageHeading,
+} from "@/components/page-container";
+import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth/authz";
 import { parseTradeId } from "@/lib/trade-api";
 import {
@@ -11,18 +16,24 @@ import {
 } from "@/lib/trade-flow";
 import { TradeChat } from "../trade-actions";
 
+export const metadata: Metadata = { title: "取引チャット" };
+
 export default function TradeChatPage({
   params,
 }: PageProps<"/trades/[id]/chat">) {
   return (
-    <KururiShell>
-      <div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-6 sm:px-7">
-        <BrandHeader />
-        <Suspense fallback={<p>読み込んでいます…</p>}>
-          <ChatRoom params={params} />
-        </Suspense>
-      </div>
-    </KururiShell>
+    <PageContainer size="md">
+      <Suspense
+        fallback={
+          <output aria-label="読み込んでいます" className="block space-y-4">
+            <Skeleton className="h-8 w-1/2" />
+            <Skeleton className="h-64 w-full rounded-xl" />
+          </output>
+        }
+      >
+        <ChatRoom params={params} />
+      </Suspense>
+    </PageContainer>
   );
 }
 
@@ -41,15 +52,11 @@ async function ChatRoom({
 
   return (
     <>
-      <Link href={`/trades/${id}`} className="ui-back">
-        取引詳細に戻る
-      </Link>
-      <div>
-        <h1 className="text-2xl font-bold">取引チャット</h1>
-        <p className="mt-1 text-sm">
-          {trade.itemTitle} ／ {trade.offerTitle}
-        </p>
-      </div>
+      <BackLink href={`/trades/${id}`}>取引詳細</BackLink>
+      <PageHeading
+        title="取引チャット"
+        description={`${trade.itemTitle} ⇄ ${trade.offerTitle}`}
+      />
       <TradeChat
         tradeId={id}
         userId={user.id}

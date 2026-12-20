@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { type ActivitySection, activityTitles } from "@/lib/profile-activity";
 
@@ -7,23 +8,21 @@ export function ProfileActivity({
   counts: Record<ActivitySection, number>;
 }) {
   return (
-    <nav
-      aria-label="交換活動"
-      className="mx-4 mt-5 grid gap-3 sm:mx-7 sm:grid-cols-2"
-    >
+    <nav aria-label="交換活動" className="grid gap-3 sm:grid-cols-2">
       {Object.entries(activityTitles).map(([section, title]) => (
         <Link
           key={section}
           href={`/mypage/activity/${section}`}
-          className="flex min-h-16 items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--input)] px-4 py-3 text-base font-bold hover:border-[var(--accent)] hover:bg-[var(--soft)]"
+          className="flex min-h-16 items-center gap-3 rounded-xl border bg-card px-4 py-3 font-semibold outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <span className="min-w-0 flex-1">{title}</span>
-          <span className="shrink-0 rounded-full bg-[var(--soft)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]">
+          <span className="shrink-0 rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-accent-foreground">
             {counts[section as ActivitySection]}件
           </span>
-          <span aria-hidden="true" className="text-[var(--muted)]">
-            ›
-          </span>
+          <ChevronRight
+            className="size-4 shrink-0 text-muted-foreground"
+            aria-hidden="true"
+          />
         </Link>
       ))}
     </nav>
