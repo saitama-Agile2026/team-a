@@ -1,5 +1,6 @@
-import { LogOut } from "lucide-react";
+import { ChevronRight, LogOut, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { PageContainer } from "@/components/page-container";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -62,6 +63,26 @@ async function Profile() {
           交換の活動
         </h2>
         <ProfileActivity counts={counts} />
+      </section>
+
+      <section aria-labelledby="security-heading" className="space-y-3">
+        <h2 id="security-heading" className="text-lg font-bold">
+          セキュリティ
+        </h2>
+        <Link
+          href="/mypage/security"
+          className="flex min-h-16 items-center gap-3 rounded-xl border bg-card px-4 py-3 font-semibold outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <ShieldCheck
+            className="size-5 shrink-0 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <span className="min-w-0 flex-1">2段階認証・バックアップコード</span>
+          <ChevronRight
+            className="size-4 shrink-0 text-muted-foreground"
+            aria-hidden="true"
+          />
+        </Link>
       </section>
 
       <section aria-labelledby="account-info-heading" className="space-y-3">

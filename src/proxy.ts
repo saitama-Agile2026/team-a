@@ -13,15 +13,17 @@ const { auth } = NextAuth(authConfig);
 export const proxy = auth((req) => {
   const { pathname, search } = req.nextUrl;
 
+  // 2段階認証まで終えたセッションだけをログイン済みとして扱う（古いセッションはログインし直し）
+  const user = req.auth?.user?.mfa ? req.auth.user : undefined;
+
   // ログイン済みでトップページを開いたら、紹介ページではなく出品一覧へ
-  if (pathname === "/" && req.auth?.user) {
+  if (pathname === "/" && user) {
     return NextResponse.redirect(new URL("/items", req.nextUrl.origin));
   }
 
   const access = getRouteAccess(pathname);
   if (access === "public") return NextResponse.next();
 
-  const user = req.auth?.user;
   if (!user) {
     const loginUrl = new URL(LOGIN_PATH, req.nextUrl.origin);
     loginUrl.searchParams.set("callbackUrl", `${pathname}${search}`);

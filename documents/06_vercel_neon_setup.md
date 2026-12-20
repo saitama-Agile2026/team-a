@@ -34,6 +34,7 @@ Vercel dashboard → 対象プロジェクト → **Settings → Environment Var
 |---|---|---|
 | `DATABASE_URL` | NeonのPooled connection文字列 | |
 | `NEXTAUTH_SECRET` | `openssl rand -base64 32`で生成したランダム値 | ローカルのダミー値を使い回さない |
+| `TOTP_ENCRYPTION_KEY` | `openssl rand -base64 32`で生成したランダム値 | 2段階認証(#61)用。**開発者の`.env.local`にも同じ値を配る**（開発・本番が同じDBを共有するため）。紛失・変更すると全員の2段階認証が無効になるので、パスワードマネージャーに保管 |
 | `NEXTAUTH_URL` | `https://〈本番ドメイン〉` | 独自ドメイン未設定なら`https://〈プロジェクト名〉.vercel.app` |
 | `ALLOWED_EMAIL_DOMAIN` | 実際の学校ドメイン | 開発時のダミー値(`example.local`)から本物に変更 |
 

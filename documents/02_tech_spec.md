@@ -11,7 +11,7 @@
 | DB（本番） | **Neon（Serverless Postgres）** | 既定どおり |
 | ORM | **Drizzle** | SQLに近い書き方で学習コストが低い。`drizzle-kit`でマイグレーション管理、Neonとの接続実績も多い |
 | 画像保存 | **開発・本番共通: Neon Object Storage**（S3互換） | 常に自分のAPI（`/api/upload`）経由でアップロードし、サーバー側で`PutObject`する。ブラウザ側のコードは開発/本番で完全に同一（保存先の振り分け自体が不要）。画像用S3互換Dockerイメージ(MinIO)の配布が2026年9月頃から不安定になったため、DBと同様の理由でDockerに依存せず開発環境もNeon Object Storageに直結する方式にした。DBにはURLのみ保存（方針はproposalのまま） |
-| 認証 | **Auth.js (NextAuth) Credentials Provider** | セッション管理はAuth.jsに任せる。学籍番号チェックはフロント（UX用）とサーバー（必須）の両方で同じ判定関数を使う。メール確認リンクは実装しない（なりすましリスクは管理者の無効化機能で対応） |
+| 認証 | **Auth.js (NextAuth) Credentials Provider** | セッション管理はAuth.jsに任せる。学籍番号チェックはフロント（UX用）とサーバー（必須）の両方で同じ判定関数を使う。メール確認リンクは実装しない（なりすましリスクは管理者の無効化機能で対応）。**2段階認証(TOTP)は全員必須**で自前実装（Authenticatorアプリ＋バックアップコード、詳細は下記「2段階認証」） |
 | バリデーション | **zod** | フォーム入力・API入力の型安全なチェックに使う |
 | デプロイ | **Vercel**（Production / Preview） | 既定どおり |
 | CI | **GitHub Actions**（lint / typecheck / build） | 4人以上での並行開発なので、マージ前の最低限の自動チェックを入れる |
@@ -46,6 +46,7 @@ DB・画像ストレージ接続は本番と共通（2026年11月〜、環境差
 | `ALLOWED_EMAIL_DOMAIN` | 学内メールドメイン判定 | 検証用ダミー値（例: `example.local`） | 実際の学校ドメイン |
 | `NEXTAUTH_SECRET` | Auth.jsセッション署名鍵 | 適当なダミー文字列でOK | 本番用ランダム値（厳重管理） |
 | `NEXTAUTH_URL` | Auth.jsのベースURL | `http://localhost:3000` | 本番URL |
+| `TOTP_ENCRYPTION_KEY` | 2段階認証の共有秘密の暗号化鍵（base64の32バイト） | PMから受け取る値（**本番と同じ**） | `openssl rand -base64 32`で生成（**全環境で同一**。変更すると全員の2段階認証が無効になる） |
 
 画像アップロード機能（M2）本体が使う書き込み用の認証情報（`PutObject`用）はまだ発行していない。実装時に変数名も含めてPMから別途共有する。
 
@@ -60,9 +61,37 @@ S3_PUBLIC_BASE_URL=https://<branch-id>.storage.c-<n>.<region>.aws.neon.tech/<buc
 ALLOWED_EMAIL_DOMAIN=example.local
 NEXTAUTH_SECRET=dev-secret-anything
 NEXTAUTH_URL=http://localhost:3000
+TOTP_ENCRYPTION_KEY=<PMから受け取る値>
 ```
 
 実際の値（上記の`<...>`部分）はPMから受け取る。`.env.example`にはこの形のプレースホルダのみコミットする（本番の秘密情報は含めない）。
+
+### 2段階認証（TOTP）
+
+全員必須。Auth.jsのCredentials（JWT）のまま、TOTP（RFC 6238）を自前で実装している。
+
+```mermaid
+sequenceDiagram
+    participant U as ユーザー
+    participant S as サーバー(Server Action)
+    U->>S: ① メール＋パスワード
+    S-->>U: 仮Cookie（暗号化・10分・/loginのみ）
+    alt 初回（未登録）
+        U->>S: ② QR/キーを登録し、アプリの6桁コードを入力
+    else 登録済み
+        U->>S: ② 6桁コード（またはバックアップコード）
+    end
+    S-->>U: コード検証後にのみセッション発行（mfa=true）
+```
+
+- ログイン用のProviderは`totp`のみ。パスワードだけでセッションを作れる経路は存在しない
+- パスワード確認後〜コード確認までは、暗号化した短命Cookie（`kururi-mfa`）に状態を持つ。コードが通るまでセッションは発行しない
+- 2段階認証導入前に発行されたセッション（`mfa`なし）はログアウト扱いになり、再ログイン＋登録が必要
+- TOTPは SHA-1・6桁・30秒・前後1ステップ許容。同じコードの再利用はステップ番号の記録（`last_used_step`）で拒否
+- 共有秘密はAES-256-GCMで暗号化して保存（鍵は`TOTP_ENCRYPTION_KEY`、AADにユーザーIDを含める）。バックアップコードは10個・HMAC-SHA256のハッシュで保存し、1回使うと失効
+- 失敗は`login_attempts`に`totp:<ユーザーID>`で記録（5回失敗で15分ロック）
+- 再登録（端末の機種変更等）は「マイページ → セキュリティ」から、現在のコードを確認してから行う
+- **全バックアップコードを失った場合**は管理者機能を用意せず、PMがNeonで該当ユーザーの行を削除する：`DELETE FROM user_totp WHERE user_id = <ID>;`（バックアップコードは連動して削除され、次回ログイン時に再登録になる）
 
 ## 4. 学内限定チェック
 

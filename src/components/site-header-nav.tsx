@@ -48,8 +48,12 @@ function isMyPageActive(pathname: string) {
 export function SiteHeaderNav({ user }: { user: HeaderUser }) {
   const pathname = usePathname();
 
-  // ログイン・登録画面ではロゴだけにして、操作をフォームに集中させる
-  if (pathname === "/login" || pathname === "/register") {
+  // ログイン・登録画面（2段階認証の入力・設定を含む）ではロゴだけにして、操作をフォームに集中させる
+  if (
+    pathname === "/login" ||
+    pathname.startsWith("/login/") ||
+    pathname === "/register"
+  ) {
     return (
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center px-4 sm:px-6">
         <BrandLogo />

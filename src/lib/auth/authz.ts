@@ -24,7 +24,9 @@ export type CurrentUser = {
 /** ログイン中かつ有効なユーザーを返す。未ログイン・無効化済みなら null */
 export async function getCurrentUser(): Promise<CurrentUser | null> {
   const session = await auth();
-  const id = Number(session?.user?.id);
+  // 2段階認証を終えていないセッション（導入前に発行された古いもの）はログイン済みとみなさない
+  if (!session?.user?.mfa) return null;
+  const id = Number(session.user.id);
   if (!Number.isInteger(id)) return null;
 
   const [user] = await db

@@ -19,7 +19,7 @@ async function HeaderWithSession() {
   // ヘッダーの表示切り替えだけが目的なので、DBを見ないJWTの内容だけ使う。
   // 権限の本当の確認は各ページの requireUser / requireAdmin が行う。
   const session = await auth();
-  const user = session?.user
+  const user = session?.user?.mfa
     ? { isAdmin: session.user.role === "admin" }
     : null;
   return <SiteHeaderNav user={user} />;
