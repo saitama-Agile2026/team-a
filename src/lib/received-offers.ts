@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { items, offerImages, offers, trades, users } from "@/db/schema";
 
@@ -21,7 +21,7 @@ export type ListReceivedOffersResult =
   | { ok: true; offers: ReceivedOffer[] }
   | { ok: false; status: 403 | 404; error: string };
 
-/** 出品者本人に、届いた要望を返す。確認待ちを先に並べる */
+/** 出品者本人に、届いた要望を返す。確認待ちを先に並べる（無効化ユーザーの要望を除く） */
 export async function listReceivedOffers(
   itemId: number,
   userId: number,
@@ -56,7 +56,8 @@ export async function listReceivedOffers(
     .from(offers)
     .innerJoin(users, eq(users.id, offers.requesterId))
     .leftJoin(trades, eq(trades.offerId, offers.id))
-    .where(eq(offers.itemId, itemId));
+    // 無効化されたユーザーの要望は非表示にする（承諾も不可。acceptOffer 側でも拒否する）
+    .where(and(eq(offers.itemId, itemId), eq(users.isActive, true)));
 
   function rank(row: (typeof rows)[number]) {
     if (row.trade?.status === "matched") return 0;

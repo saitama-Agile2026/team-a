@@ -1,8 +1,9 @@
-import { ArrowLeftRight } from "lucide-react";
+import { ArrowLeftRight, Trash2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ConfirmActionButton } from "@/components/confirm-action-button";
 import { ITEM_STATUS_LABELS } from "@/components/item-card";
 import { BackLink, PageContainer } from "@/components/page-container";
 import { Badge } from "@/components/ui/badge";
@@ -136,6 +137,45 @@ async function ItemDetail({ params }: Props) {
         </p>
       </section>
 
+      {user.role === "admin" && item.status !== "closed" ? (
+        <section
+          aria-labelledby="admin-heading"
+          className="space-y-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4"
+        >
+          <h2 id="admin-heading" className="text-sm font-bold">
+            管理者メニュー
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            不適切な出品を、一覧と詳細から見えなくします。
+            {item.status === "matched"
+              ? "進行中の取引はキャンセルされます。"
+              : null}
+          </p>
+          <ConfirmActionButton
+            label={
+              <>
+                <Trash2 aria-hidden="true" />
+                この出品を削除
+              </>
+            }
+            title="この出品を削除しますか？"
+            description={
+              <p>
+                「{item.title}
+                」を一覧と詳細から見えなくします（出品者本人には「公開終了」として残ります）。
+                {item.status === "matched"
+                  ? "この出品には進行中の取引があり、削除すると取引もキャンセルされます。"
+                  : null}
+                この操作は画面からは元に戻せません。
+              </p>
+            }
+            confirmLabel="削除する"
+            request={{ url: `/api/admin/items/${id}`, method: "DELETE" }}
+            redirectTo="/items"
+            variant="destructive"
+          />
+        </section>
+      ) : null}
       {isOwner && received?.ok ? (
         <ReceivedOffers
           itemId={id}
@@ -144,7 +184,11 @@ async function ItemDetail({ params }: Props) {
         />
       ) : null}
       {item.status === "open" && commentList?.ok ? (
-        <ItemComments itemId={id} comments={commentList.comments} />
+        <ItemComments
+          itemId={id}
+          comments={commentList.comments}
+          isAdmin={user.role === "admin"}
+        />
       ) : null}
 
       {canOffer ? (

@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { comments, items, users } from "@/db/schema";
 import { COMMENT_MAX_LENGTH } from "@/lib/validation/comment";
@@ -21,7 +21,7 @@ export type PostCommentResult =
 
 const NOT_OPEN = "成立前のみコメントできます";
 
-/** 出品が open のときだけ、公開コメントを古い順で返す */
+/** 出品が open のときだけ、公開コメントを古い順で返す（無効化ユーザーのコメントを除く） */
 export async function listItemComments(
   itemId: number,
 ): Promise<ListCommentsResult> {
@@ -44,7 +44,8 @@ export async function listItemComments(
     })
     .from(comments)
     .innerJoin(users, eq(users.id, comments.userId))
-    .where(eq(comments.itemId, itemId))
+    // 無効化されたユーザーのコメントは、管理者の対応として非表示にする
+    .where(and(eq(comments.itemId, itemId), eq(users.isActive, true)))
     .orderBy(asc(comments.createdAt), asc(comments.id));
 
   return {

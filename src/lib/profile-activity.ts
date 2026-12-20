@@ -1,7 +1,7 @@
 import "server-only";
-import { and, count, desc, eq, ne, notExists } from "drizzle-orm";
+import { and, count, desc, eq, exists, ne, notExists } from "drizzle-orm";
 import { db } from "@/db";
-import { items, offers, trades } from "@/db/schema";
+import { items, offers, trades, users } from "@/db/schema";
 import { tradeParticipantFilter } from "@/lib/trade-flow";
 
 export const activityTitles = {
@@ -26,8 +26,15 @@ function offerFilter(userId: number, sent: boolean) {
     .select({ id: trades.id })
     .from(trades)
     .where(eq(trades.offerId, offers.id));
+  // 受けた要望からは、無効化されたユーザーの分を除く（出品詳細の一覧と揃える）
+  const activeRequester = db
+    .select({ id: users.id })
+    .from(users)
+    .where(and(eq(users.id, offers.requesterId), eq(users.isActive, true)));
   return and(
-    sent ? eq(offers.requesterId, userId) : eq(items.ownerId, userId),
+    sent
+      ? eq(offers.requesterId, userId)
+      : and(eq(items.ownerId, userId), exists(activeRequester)),
     ne(offers.status, "accepted"),
     notExists(existingTrade),
   );
