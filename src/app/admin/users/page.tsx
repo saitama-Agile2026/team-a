@@ -98,10 +98,20 @@ function UserRow({ user, isSelf }: { user: AdminUser; isSelf: boolean }) {
           ariaLabel={`${user.nickname}さんのアカウントを無効化`}
           title={`${user.nickname}さんのアカウントを無効化しますか？`}
           description={
-            <p>
-              ログインできなくなり、このユーザーのコメントと届いた要望は表示されなくなります（要望の承諾もできなくなります）。
-              再有効化すれば元に戻せます。
-            </p>
+            <div className="space-y-2">
+              <p>
+                ログインできなくなり、このユーザーの出品・コメント・届いた要望は表示されなくなります（要望の承諾もできなくなります）。
+              </p>
+              {user.activeTradeCount > 0 ? (
+                <p className="font-semibold text-foreground">
+                  進行中の取引が{user.activeTradeCount}
+                  件あり、すべてキャンセルされます。取引の対象だった出品は公開中に戻ります。
+                </p>
+              ) : null}
+              <p>
+                再有効化すると表示は元に戻りますが、キャンセルした取引は戻りません。
+              </p>
+            </div>
           }
           confirmLabel="無効化する"
           request={{
@@ -117,7 +127,8 @@ function UserRow({ user, isSelf }: { user: AdminUser; isSelf: boolean }) {
           title={`${user.nickname}さんのアカウントを再有効化しますか？`}
           description={
             <p>
-              ログインできるようになり、このユーザーのコメントと要望も再び表示されます。
+              ログインできるようになり、このユーザーの出品・コメント・要望も再び表示されます。
+              無効化のときにキャンセルした取引は戻りません。
             </p>
           }
           confirmLabel="再有効化する"
