@@ -1,10 +1,16 @@
 "use server";
 
-import { AuthError, CredentialsSignin } from "next-auth";
-import { signIn } from "@/auth";
-import { RATE_LIMITED_CODE } from "@/lib/auth/errors";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import type { AuthenticatedUser } from "@/lib/auth/authenticate";
+import { generateBackupCodes } from "@/lib/auth/backup-codes";
+import { TooManyAttemptsError } from "@/lib/auth/errors";
+import { loginWithRateLimit } from "@/lib/auth/login";
+import { hasTotp } from "@/lib/auth/mfa";
+import { setPreAuthCookie } from "@/lib/auth/preauth-cookie";
 import { EMAIL_LIMIT } from "@/lib/auth/rate-limit";
-import { safeRedirectPath } from "@/lib/safe-redirect";
+import { generateTotpSecret } from "@/lib/auth/totp";
+import { DEFAULT_AFTER_LOGIN, safeRedirectPath } from "@/lib/safe-redirect";
 import { loginSchema, toFieldErrors } from "@/lib/validation/auth";
 
 export type LoginState = {
@@ -13,6 +19,11 @@ export type LoginState = {
   email?: string;
 };
 
+/**
+ * ログインの1段階目: メールアドレスとパスワードの確認。
+ * ここではまだログインセッションを発行しない。成功したら「2段階認証待ち」のトークン（Cookie）を
+ * 発行して、認証コードの入力画面（設定済み）か認証アプリの設定画面（未設定）へ進める。
+ */
 export async function loginAction(
   _prev: LoginState,
   formData: FormData,
@@ -21,6 +32,7 @@ export async function loginAction(
   const password = String(formData.get("password") ?? "");
   const redirectTo = safeRedirectPath(
     String(formData.get("callbackUrl") ?? ""),
+    DEFAULT_AFTER_LOGIN,
   );
 
   const parsed = loginSchema.safeParse({ email, password });
@@ -28,25 +40,38 @@ export async function loginAction(
     return { fieldErrors: toFieldErrors(parsed.error), email };
   }
 
+  let user: AuthenticatedUser | null;
   try {
-    // 成功時は redirectTo へリダイレクトする（内部的に例外を投げるので catch で握りつぶさない）
-    await signIn("credentials", { ...parsed.data, redirectTo });
-    return {};
+    user = await loginWithRateLimit(
+      parsed.data.email,
+      parsed.data.password,
+      await headers(),
+    );
   } catch (error) {
-    if (error instanceof AuthError) {
-      return { error: loginErrorMessage(error), email };
+    if (error instanceof TooManyAttemptsError) {
+      return {
+        error: `ログイン試行回数の上限に達しました。${EMAIL_LIMIT.lockMinutes}分ほど待ってから再度お試しください`,
+        email,
+      };
     }
     throw error;
   }
-}
-
-function loginErrorMessage(error: AuthError): string {
-  if (error instanceof CredentialsSignin && error.code === RATE_LIMITED_CODE) {
-    return `ログイン試行回数の上限に達しました。${EMAIL_LIMIT.lockMinutes}分ほど待ってから再度お試しください`;
-  }
-  if (error.type === "CredentialsSignin") {
+  if (!user) {
     // どちらが間違っているかは教えない（アカウント存在確認の防止）
-    return "メールアドレスまたはパスワードが正しくありません";
+    return { error: "メールアドレスまたはパスワードが正しくありません", email };
   }
-  return "ログインに失敗しました。時間をおいて再度お試しください";
+
+  const uid = Number(user.id);
+  if (await hasTotp(uid)) {
+    await setPreAuthCookie({ stage: "mfa", uid, redirectTo });
+    redirect("/login/verify");
+  }
+  await setPreAuthCookie({
+    stage: "setup",
+    uid,
+    redirectTo,
+    secret: generateTotpSecret(),
+    backupCodes: generateBackupCodes(),
+  });
+  redirect("/login/setup");
 }

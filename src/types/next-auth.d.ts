@@ -11,6 +11,8 @@ declare module "next-auth" {
     user: {
       id: string;
       role: Role;
+      /** 2段階認証まで完了して発行されたセッションか（導入前の古いセッションは false） */
+      mfa: boolean;
     } & DefaultSession["user"];
   }
 }
@@ -20,5 +22,6 @@ declare module "@auth/core/jwt" {
   interface JWT {
     id: string;
     role: Role;
+    mfa?: boolean;
   }
 }

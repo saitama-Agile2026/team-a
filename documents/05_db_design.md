@@ -21,6 +21,8 @@ erDiagram
     offers ||--o{ offer_images : "offer_id"
     offers ||--o| trades : "offer_id"
     trades ||--o{ messages : "trade_id"
+    users ||--o| user_totp : "user_id"
+    user_totp ||--o{ backup_codes : "user_id"
 ```
 
 ## 2. テーブル定義
@@ -141,6 +143,31 @@ M1で追加。学籍番号は`siw00`〜`siw45`と推測できるため、パス�
 - IP単位：15分以内に30回失敗で15分ロック（学内Wi-Fiで同じIPを共有するため閾値は高め）。成功してもリセットしない
 - 未登録メールへの失敗も記録する（アカウントの存在有無を悟らせないため）
 - 閾値は`src/lib/auth/rate-limit.ts`の定数で管理
+
+### user_totp（2段階認証の登録情報）
+
+2段階認証(#61)で追加。ユーザー1人につき最大1行。行がない＝未登録（次回ログイン時に登録を促す）。
+
+| カラム | 型 | 制約 | 備考 |
+|---|---|---|---|
+| user_id | integer | PK, FK→users.id, ON DELETE CASCADE | |
+| secret_encrypted | text | NOT NULL | 共有秘密をAES-256-GCMで暗号化したもの（`v1.<iv>.<暗号文>.<タグ>`）。鍵は`TOTP_ENCRYPTION_KEY` |
+| last_used_step | integer | NULL可 | 最後に受理したTOTPのステップ番号（同じコードの再利用を拒否） |
+| enabled_at | timestamp | NOT NULL, default now() | |
+
+### backup_codes（バックアップコード）
+
+| カラム | 型 | 制約 | 備考 |
+|---|---|---|---|
+| id | serial | PK | |
+| user_id | integer | FK→user_totp.user_id, NOT NULL, ON DELETE CASCADE, index | |
+| code_hash | varchar(64) | NOT NULL, UNIQUE | コードのHMAC-SHA256（hex）。平文は保存しない |
+| used_at | timestamp | NULL可 | 使用済みなら使用時刻 |
+| created_at | timestamp | NOT NULL, default now() | |
+
+- 登録・再登録のたびに10個を作り直す（古いコードは削除）
+- 使用は`used_at IS NULL`を条件にしたUPDATEで1回限りにする
+- ユーザーの2段階認証をリセットするときは`user_totp`の行を削除する（本テーブルは連動して消える）
 
 ## 3. Enum一覧
 

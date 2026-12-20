@@ -30,6 +30,8 @@ export const IP_LIMIT: Limit = {
 
 export const emailKey = (normalizedEmail: string) => `email:${normalizedEmail}`;
 export const ipKey = (ip: string) => `ip:${ip}`;
+/** 認証コード（2段階認証）の試行回数。ユーザー単位で数える */
+export const totpKey = (userId: number) => `totp:${userId}`;
 
 /** いずれかのキーがロック中なら true */
 export async function isLocked(keys: string[]): Promise<boolean> {

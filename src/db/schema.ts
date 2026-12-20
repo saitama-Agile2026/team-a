@@ -60,6 +60,37 @@ export const users = pgTable("users", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+// 2段階認証（TOTP）。全ユーザー必須。行があれば設定済み、無ければ次回ログイン時に設定させる。
+// 共有秘密は AES-256-GCM で暗号化して保存する（鍵は環境変数 TOTP_ENCRYPTION_KEY）。
+// 端末を失くした人のリセットは、PMが user_totp の該当行を DELETE する（backup_codes も連動して消える）。
+export const userTotp = pgTable("user_totp", {
+  userId: integer("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  secretEncrypted: text("secret_encrypted").notNull(),
+  // 最後に受理したTOTPのステップ番号。同じコードの再利用（リプレイ）を防ぐ
+  lastUsedStep: integer("last_used_step"),
+  enabledAt: timestamp("enabled_at").notNull().defaultNow(),
+});
+
+// バックアップコード（1回使い切り）。コード本体は保存せず、HMACしたハッシュだけを持つ
+export const backupCodes = pgTable(
+  "backup_codes",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => userTotp.userId, { onDelete: "cascade" }),
+    codeHash: varchar("code_hash", { length: 64 }).notNull(),
+    usedAt: timestamp("used_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    index("backup_codes_user_idx").on(table.userId),
+    uniqueIndex("backup_codes_hash_idx").on(table.codeHash),
+  ],
+);
+
 // ログイン試行回数制限（総当たり対策）。Vercelのサーバーレス環境ではメモリが
 // インスタンス間で共有されないため、DBで失敗回数を管理する。
 // key は "email:<小文字メール>" または "ip:<IPアドレス>"

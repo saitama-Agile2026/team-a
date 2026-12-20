@@ -17,16 +17,20 @@ export const authConfig = {
   providers: [],
   callbacks: {
     jwt({ token, user }) {
-      // ログイン直後のみ user が渡される。ID と role をトークンに保存する
+      // ログイン直後のみ user が渡される。ID と role をトークンに保存する。
+      // セッションを発行するのは2段階認証まで終えた時だけなので、mfa: true を付ける。
+      // この印が無いセッション（2段階認証の導入前に発行されたもの）はログイン済みとして扱わない。
       if (user) {
         token.id = user.id as string;
         token.role = user.role;
+        token.mfa = true;
       }
       return token;
     },
     session({ session, token }) {
       session.user.id = token.id;
       session.user.role = token.role;
+      session.user.mfa = token.mfa === true;
       return session;
     },
   },

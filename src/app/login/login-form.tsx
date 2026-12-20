@@ -12,6 +12,7 @@ export function LoginForm() {
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") ?? "";
   const registered = searchParams.get("registered") === "1";
+  const expired = searchParams.get("expired") === "1";
 
   const [state, formAction, pending] = useActionState<LoginState, FormData>(
     loginAction,
@@ -25,6 +26,14 @@ export function LoginForm() {
           <CircleCheck aria-hidden="true" />
           <AlertDescription className="text-success">
             登録が完了しました。ログインしてください。
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      {expired && !state.error ? (
+        <Alert className="border-border">
+          <CircleAlert aria-hidden="true" />
+          <AlertDescription>
+            ログインの有効期限が切れました。もう一度ログインしてください。
           </AlertDescription>
         </Alert>
       ) : null}
